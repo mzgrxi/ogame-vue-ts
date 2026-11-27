@@ -55,6 +55,7 @@ export default {
     insufficientSpace: 'Insufficient space',
     buildingLevelZero: 'Building level is 0, cannot demolish',
     researchQueueFull: 'Research queue full',
+    technologyAlreadyInQueue: 'This technology is already being researched',
     moonExists: 'Moon already exists',
     insufficientDebris: 'Insufficient debris field',
     launchFailed: 'Launch failed',

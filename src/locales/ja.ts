@@ -54,6 +54,7 @@ export default {
     insufficientSpace: 'スペースが不足しています',
     buildingLevelZero: '建物レベルが0のため、解体できません',
     researchQueueFull: '研究キューが満杯です',
+    technologyAlreadyInQueue: 'この技術は研究中です',
     moonExists: '月は既に存在します',
     insufficientDebris: '残骸フィールドが不足しています',
     launchFailed: '発射に失敗しました'

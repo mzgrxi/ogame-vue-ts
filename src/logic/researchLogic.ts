@@ -2,6 +2,7 @@ import type { Resources, BuildQueueItem, Planet } from '@/types/game'
 import { TechnologyType, BuildingType } from '@/types/game'
 import { TECHNOLOGIES } from '@/config/gameConfig'
 import * as pointsLogic from './pointsLogic'
+import { getLevelRequirements } from './publicLogic'
 
 /**
  * 计算有效研究实验室等级（考虑星际研究网络）
@@ -130,12 +131,14 @@ export const calculateTechnologyTime = (
 export const checkTechnologyRequirements = (
   techType: TechnologyType,
   buildings: Partial<Record<BuildingType, number>>,
-  technologies: Partial<Record<TechnologyType, number>>
+  technologies: Partial<Record<TechnologyType, number>>,
+  targetLevel?: number
 ): boolean => {
   const config = TECHNOLOGIES[techType]
-  if (!config.requirements) return true
+  const requirements = targetLevel === undefined ? config.requirements : getLevelRequirements(config, targetLevel)
+  if (!requirements) return true
 
-  for (const [key, level] of Object.entries(config.requirements)) {
+  for (const [key, level] of Object.entries(requirements)) {
     if (Object.values(BuildingType).includes(key as BuildingType)) {
       if ((buildings[key as BuildingType] || 0) < level) {
         return false

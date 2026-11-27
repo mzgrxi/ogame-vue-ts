@@ -57,7 +57,16 @@
               </div>
             </div>
 
-            <Button @click="handleResearch(techType, $event)" :disabled="!canResearch(techType)" class="w-full">
+            <ul v-if="missingRequirements[techType]?.length" class="space-y-1 text-xs text-destructive">
+              <li v-for="req in missingRequirements[techType]" :key="req.name">
+                {{ req.name }} Lv {{ req.requiredLevel }} ({{ t('common.current') }}: Lv {{ req.currentLevel }})
+              </li>
+            </ul>
+            <p v-if="researchBlockers[techType] && researchBlockers[techType] !== 'errors.requirementsNotMet'
+                && researchBlockers[techType] !== 'researchView.maxLevelReached'" class="text-xs text-destructive">
+              {{ t(researchBlockers[techType]!) }}
+            </p>
+            <Button @click="handleResearch(techType, $event)" :disabled="!!researchBlockers[techType]" class="w-full">
               {{ getResearchButtonText(techType) }}
             </Button>
 
@@ -182,44 +191,21 @@
     return true
   }
 
-  // 检查升级前置条件是否满足
-  const checkUpgradeRequirements = (techType: TechnologyType): boolean => {
-    if (!planet.value) return false
-    const config = TECHNOLOGIES.value[techType]
-    const currentLevel = getTechLevel(techType)
-    const targetLevel = currentLevel + 1
+  const researchBlockers = computed(() => {
+    const blockers: Partial<Record<TechnologyType, string>> = {}
+    if (!planet.value) return blockers
+    for (const techType of Object.values(TechnologyType)) {
+      blockers[techType] = researchValidation.validateTechnologyResearch(
+        planet.value, techType, player.value.technologies, player.value.researchQueue
+      ).reason
+    }
+    return blockers
+  })
 
-    // 获取目标等级的所有前置条件（包括等级门槛）
-    const requirements = publicLogic.getLevelRequirements(config, targetLevel)
-
-    if (!requirements || Object.keys(requirements).length === 0) return true
-    return publicLogic.checkRequirements(planet.value, gameStore.player.technologies, requirements)
-  }
-
-  // 获取研究按钮文本
   const getResearchButtonText = (techType: TechnologyType): string => {
-    if (!planet.value) return t('researchView.research')
-
-    const config = TECHNOLOGIES.value[techType]
-    const currentLevel = getTechLevel(techType)
-
-    // 检查是否达到等级上限
-    if (config.maxLevel !== undefined && currentLevel >= config.maxLevel) {
-      return t('researchView.maxLevelReached') // "等级已满"
-    }
-
-    // 检查研究队列是否已满
-    const maxQueue = publicLogic.getMaxResearchQueue(gameStore.player.technologies)
-    if (player.value.researchQueue.length >= maxQueue) {
-      return t('researchView.research')
-    }
-
-    // 检查前置条件
-    if (!checkUpgradeRequirements(techType)) {
-      return t('buildingsView.requirementsNotMet') // "条件不足"
-    }
-
-    return t('researchView.research') // "研究"
+    if (researchBlockers.value[techType] === 'researchView.maxLevelReached') return t('researchView.maxLevelReached')
+    if (missingRequirements.value[techType]?.length) return t('common.requirementsNotMet')
+    return t('researchView.research')
   }
 
   // 获取前置条件列表
@@ -255,6 +241,15 @@
     return items
   }
 
+  const missingRequirements = computed(() => {
+    const missing: Partial<Record<TechnologyType, ReturnType<typeof getRequirementsList>>> = {}
+    for (const techType of Object.values(TechnologyType)) {
+      if (researchBlockers.value[techType] === 'researchView.maxLevelReached') continue
+      missing[techType] = getRequirementsList(techType).filter(req => !req.met)
+    }
+    return missing
+  })
+
   // 研究科技
   const handleResearch = (techType: TechnologyType, event: MouseEvent) => {
     // 防抖：防止快速点击
@@ -265,7 +260,7 @@
     }, DEBOUNCE_DELAY)
 
     // 检查前置条件
-    if (!checkUpgradeRequirements(techType)) {
+    if (missingRequirements.value[techType]?.length) {
       alertDialogTitle.value = t('common.requirementsNotMet')
       alertDialogRequirements.value = getRequirementsList(techType)
       alertDialogShowRequirements.value = true
@@ -289,41 +284,6 @@
   // 获取科技等级
   const getTechLevel = (techType: TechnologyType): number => {
     return player.value.technologies[techType] || 0
-  }
-
-  // 检查是否可以研究
-  const canResearch = (techType: TechnologyType): boolean => {
-    if (!planet.value) return false
-
-    const config = TECHNOLOGIES.value[techType]
-    const currentLevel = getTechLevel(techType)
-
-    // 检查是否达到等级上限
-    if (config.maxLevel !== undefined && currentLevel >= config.maxLevel) {
-      return false
-    }
-
-    // 检查队列中是否已存在该科技的研究任务
-    const existingQueueItem = player.value.researchQueue.find(item => item.type === 'technology' && item.itemType === techType)
-    if (existingQueueItem) {
-      return false
-    }
-
-    // 检查研究队列是否已满
-    const maxQueue = publicLogic.getMaxResearchQueue(gameStore.player.technologies)
-    if (player.value.researchQueue.length >= maxQueue) {
-      return false
-    }
-
-    const cost = getTechnologyCost(techType, currentLevel + 1)
-
-    return (
-      publicLogic.checkRequirements(planet.value, gameStore.player.technologies, config.requirements) &&
-      planet.value.resources.metal >= cost.metal &&
-      planet.value.resources.crystal >= cost.crystal &&
-      planet.value.resources.deuterium >= cost.deuterium &&
-      planet.value.resources.darkMatter >= cost.darkMatter
-    )
   }
 
   const getTechnologyCost = (techType: TechnologyType, targetLevel: number): Resources => {
@@ -381,22 +341,8 @@
       return false
     }
 
-    // 检查目标等级的前置条件是否满足
-    // 如果该科技已经在队列中（正式或等待），说明基本条件已满足，跳过检查
-    const alreadyInQueue = upgradesInResearchQueue > 0 || upgradesInWaitingQueue > 0
-    if (!alreadyInQueue) {
-      // 第一次添加时，检查当前等级+1的前置条件
-      if (!checkUpgradeRequirements(techType)) {
-        return false
-      }
-    } else {
-      // 后续添加时，检查目标等级的前置条件
-      const requirements = publicLogic.getLevelRequirements(config, targetLevel)
-      if (requirements && Object.keys(requirements).length > 0) {
-        if (!publicLogic.checkRequirements(planet.value, gameStore.player.technologies, requirements)) {
-          return false
-        }
-      }
+    if (!researchLogic.checkTechnologyRequirements(techType, planet.value.buildings, player.value.technologies, targetLevel)) {
+      return false
     }
 
     // 科技可以多次排队（比如能源技术升级到2、3、4、5级）
@@ -411,6 +357,7 @@
 
   // 添加到等待队列
   const handleAddToWaiting = (techType: TechnologyType, event: MouseEvent) => {
+    if (!canAddToWaitingQueue(techType)) return
     const currentLevel = getTechLevel(techType)
 
     // 计算目标等级：当前等级 + 正式队列中的升级数 + 等待队列中的升级数 + 1

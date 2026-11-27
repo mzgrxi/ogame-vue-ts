@@ -55,6 +55,7 @@ export default {
     insufficientSpace: 'Недостаточно места',
     buildingLevelZero: 'Уровень здания 0, нельзя снести',
     researchQueueFull: 'Очередь исследований заполнена',
+    technologyAlreadyInQueue: 'Эта технология уже исследуется',
     moonExists: 'Луна уже существует',
     insufficientDebris: 'Недостаточно обломков',
     launchFailed: 'Запуск не удался'

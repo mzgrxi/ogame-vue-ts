@@ -53,6 +53,7 @@ export default {
     insufficientSpace: 'Espacio insuficiente',
     buildingLevelZero: 'El nivel del edificio es 0, no se puede demoler',
     researchQueueFull: 'Cola de investigación llena',
+    technologyAlreadyInQueue: 'Esta tecnología ya se está investigando',
     moonExists: 'La luna ya existe',
     insufficientDebris: 'Campo de escombros insuficiente',
     launchFailed: 'Lanzamiento fallido'

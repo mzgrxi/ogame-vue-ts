@@ -57,6 +57,7 @@ export default {
     insufficientSpace: '空间不足',
     buildingLevelZero: '建筑等级为0，无法拆除',
     researchQueueFull: '研究队列已满',
+    technologyAlreadyInQueue: '该科技正在研究',
     moonExists: '已存在月球',
     insufficientDebris: '残骸场不足',
     planetNotFound: '找不到星球',

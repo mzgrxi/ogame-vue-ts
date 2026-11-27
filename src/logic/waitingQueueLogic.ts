@@ -484,33 +484,9 @@ const tryExecuteResearchWaitingItem = (
     return { success: false, message: 'errors.levelAlreadyReached' }
   }
 
-  // 实际执行的目标等级是当前等级+1
-  const actualTargetLevel = currentLevel + 1
-
-  // 验证研究条件
-  // 跳过以下错误：
-  // - researchQueueFull: 我们已经在外层检查了
-  // - technologyAlreadyInQueue: 同一科技可能在队列中（等待前一级完成）
-  // - insufficientResources: 我们会在下面单独检查实际需要的资源
   const validation = researchValidation.validateTechnologyResearch(planet, techType, player.technologies, player.researchQueue)
-  if (!validation.valid &&
-      validation.reason !== 'errors.researchQueueFull' &&
-      validation.reason !== 'errors.technologyAlreadyInQueue' &&
-      validation.reason !== 'errors.insufficientResources') {
+  if (!validation.valid) {
     return { success: false, message: validation.reason }
-  }
-
-  // 检查同一科技是否已在研究队列中（等待前一级完成）
-  const existingInQueue = player.researchQueue.find(q => q.itemType === techType)
-  if (existingInQueue) {
-    // 同一科技已在队列中，暂时不执行，等待完成后再处理
-    return { success: false, message: 'errors.technologyAlreadyInQueue' }
-  }
-
-  // 检查实际需要的资源（下一级的成本，不是等待队列项的目标等级）
-  const cost = researchLogic.calculateTechnologyCost(techType, actualTargetLevel)
-  if (!resourceLogic.checkResourcesAvailable(planet.resources, cost)) {
-    return { success: false, message: 'errors.insufficientResources' }
   }
 
   // 执行研究

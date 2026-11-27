@@ -54,6 +54,7 @@ export default {
     insufficientSpace: '공간 부족',
     buildingLevelZero: '건물 레벨이 0이므로 철거할 수 없습니다',
     researchQueueFull: '연구 대기열 가득 참',
+    technologyAlreadyInQueue: '이미 연구 중인 기술입니다',
     moonExists: '위성이 이미 존재합니다',
     insufficientDebris: '잔해장 부족',
     launchFailed: '발사 실패'

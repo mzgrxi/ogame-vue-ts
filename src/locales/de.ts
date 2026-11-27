@@ -54,6 +54,7 @@ export default {
     insufficientSpace: 'Unzureichender Platz',
     buildingLevelZero: 'Gebäudelevel ist 0, kann nicht abgerissen werden',
     researchQueueFull: 'Forschungsauftrag voll',
+    technologyAlreadyInQueue: 'Diese Technologie wird bereits erforscht',
     moonExists: 'Mond existiert bereits',
     insufficientDebris: 'Unzureichendes Trümmerfeld',
     launchFailed: 'Start fehlgeschlagen'

@@ -1,5 +1,6 @@
 import type { Planet, Resources, BuildQueueItem, Officer } from '@/types/game'
 import { TechnologyType, OfficerType, BuildingType } from '@/types/game'
+import { TECHNOLOGIES } from '@/config/gameConfig'
 import * as researchLogic from './researchLogic'
 import * as resourceLogic from './resourceLogic'
 import * as publicLogic from './publicLogic'
@@ -19,7 +20,10 @@ export const validateTechnologyResearch = (
 } => {
   const currentLevel = technologies[techType] || 0
   const targetLevel = currentLevel + 1
-  const cost = researchLogic.calculateTechnologyCost(techType, targetLevel)
+  const maxLevel = TECHNOLOGIES[techType].maxLevel
+  if (maxLevel !== undefined && targetLevel > maxLevel) {
+    return { valid: false, reason: 'researchView.maxLevelReached' }
+  }
 
   // 检查队列中是否已存在该科技的研究任务
   const existingQueueItem = researchQueue.find(item => item.type === 'technology' && item.itemType === techType)
@@ -34,11 +38,12 @@ export const validateTechnologyResearch = (
   }
 
   // 检查前置条件
-  if (!researchLogic.checkTechnologyRequirements(techType, planet.buildings, technologies)) {
+  if (!researchLogic.checkTechnologyRequirements(techType, planet.buildings, technologies, targetLevel)) {
     return { valid: false, reason: 'errors.requirementsNotMet' }
   }
 
   // 检查资源
+  const cost = researchLogic.calculateTechnologyCost(techType, targetLevel)
   if (!resourceLogic.checkResourcesAvailable(planet.resources, cost)) {
     return { valid: false, reason: 'errors.insufficientResources' }
   }

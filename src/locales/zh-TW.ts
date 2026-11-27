@@ -55,6 +55,7 @@ export default {
     insufficientSpace: '空間不足',
     buildingLevelZero: '建築等級為0，無法拆除',
     researchQueueFull: '研究隊列已滿',
+    technologyAlreadyInQueue: '該科技正在研究',
     moonExists: '已存在月球',
     insufficientDebris: '殘骸場不足',
     launchFailed: '發射失敗'
