@@ -418,6 +418,8 @@ export default {
   buildingsView: {
     title: 'Здания',
     spaceUsage: 'Использование полей',
+    insufficientBuildingSpace: 'Недостаточно места для строительства. Свободно полей: {remaining}, требуется для этого уровня: {required}.',
+    queuedBuildingSpace: 'Очередь строительства резервирует {fields} полей',
     level: 'Уровень',
     upgradeCost: 'Стоимость улучшения',
     build: 'Построить',

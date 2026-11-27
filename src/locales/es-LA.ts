@@ -406,6 +406,8 @@ export default {
   },
   buildingsView: {
     spaceUsage: 'Uso de Espacio',
+    insufficientBuildingSpace: 'Espacio de construcción insuficiente. Quedan {remaining} campos y este nivel requiere {required}.',
+    queuedBuildingSpace: 'La cola de construcción reserva {fields} campos',
     upgradeCost: 'Costo de Mejora',
     upgrade: 'Mejorar',
     maxLevelReached: 'Nivel Máximo Alcanzado',

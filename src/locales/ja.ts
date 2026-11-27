@@ -450,6 +450,8 @@ export default {
     title: '建物',
     usedSpace: '使用済みスペース',
     spaceUsage: 'スペース使用量',
+    insufficientBuildingSpace: '建設スペースが不足しています。残り {remaining} マス、このレベルには {required} マス必要です。',
+    queuedBuildingSpace: '建設キューが {fields} マスを予約しています',
     level: 'レベル',
     upgradeCost: 'アップグレードコスト',
     buildTime: '建設時間',

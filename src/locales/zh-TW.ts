@@ -409,6 +409,8 @@ export default {
   buildingsView: {
     title: '建築',
     spaceUsage: '佔用空間',
+    insufficientBuildingSpace: '建築空間不足。剩餘 {remaining} 格，本級需要 {required} 格。',
+    queuedBuildingSpace: '其中建造佇列占用 {fields} 格',
     upgradeCost: '升級消耗',
     build: '建造',
     upgrade: '升級',

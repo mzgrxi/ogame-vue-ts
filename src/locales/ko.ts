@@ -401,6 +401,8 @@ export default {
   buildingsView: {
     title: '건물',
     spaceUsage: '공간 사용',
+    insufficientBuildingSpace: '건설 공간이 부족합니다. 남은 공간은 {remaining}칸이며 이 레벨에는 {required}칸이 필요합니다.',
+    queuedBuildingSpace: '건설 대기열이 {fields}칸을 예약했습니다',
     upgradeCost: '업그레이드 비용',
     build: '건설',
     upgrade: '업그레이드',

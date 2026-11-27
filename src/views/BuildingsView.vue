@@ -10,19 +10,22 @@
           {{ t('buildingsView.spaceUsage') }}:
         </div>
         <div class="text-sm sm:text-base font-bold">
-          <span :class="getUsedSpace(planet) > planet.maxSpace ? 'text-destructive' : 'text-primary'">
-            {{ formatNumber(getUsedSpace(planet)) }}
+          <span :class="occupiedBuildingSpace > planet.maxSpace ? 'text-destructive' : 'text-primary'">
+            {{ formatNumber(occupiedBuildingSpace) }}
           </span>
           <span class="text-muted-foreground mx-1">/</span>
           <span>{{ formatNumber(planet.maxSpace) }}</span>
         </div>
       </div>
+      <p v-if="queuedBuildingSpace > 0" class="mt-1 text-xs text-muted-foreground">
+        {{ t('buildingsView.queuedBuildingSpace', { fields: queuedBuildingSpace }) }}
+      </p>
       <div class="mt-2">
         <div class="w-full bg-background rounded-full h-2.5 sm:h-3 overflow-hidden">
           <div
             class="h-full transition-all duration-300"
-            :class="getUsedSpace(planet) > planet.maxSpace ? 'bg-destructive' : 'bg-primary'"
-            :style="{ width: `${Math.min((getUsedSpace(planet) / planet.maxSpace) * 100, 100)}%` }"
+            :class="occupiedBuildingSpace > planet.maxSpace ? 'bg-destructive' : 'bg-primary'"
+            :style="{ width: `${Math.min((occupiedBuildingSpace / planet.maxSpace) * 100, 100)}%` }"
           />
         </div>
       </div>
@@ -98,6 +101,10 @@
                 </li>
               </ul>
             </div>
+
+            <p v-if="hasInsufficientBuildingSpace(buildingType)" class="text-xs sm:text-sm text-destructive">
+              {{ t('buildingsView.insufficientBuildingSpace', { remaining: remainingBuildingSpace, required: BUILDINGS[buildingType].spaceUsage }) }}
+            </p>
 
             <!-- 升级按钮 -->
             <Button @click="handleUpgrade(buildingType, $event)" :disabled="!canUpgrade(buildingType)" class="w-full">
@@ -201,7 +208,7 @@
   import { useGameConfig } from '@/composables/useGameConfig'
   import { computed, ref } from 'vue'
   import { BuildingType, TechnologyType } from '@/types/game'
-  import type { Resources, Planet } from '@/types/game'
+  import type { Resources } from '@/types/game'
   import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
   import { Button } from '@/components/ui/button'
   import { Badge } from '@/components/ui/badge'
@@ -293,8 +300,24 @@
     return { success: true }
   }
 
-  const getUsedSpace = (planet: Planet): number => {
-    return buildingLogic.calculateUsedSpace(planet)
+  const queuedBuildingSpace = computed(() => {
+    return planet.value ? buildingLogic.calculateQueuedBuildingSpace(planet.value) : 0
+  })
+
+  const occupiedBuildingSpace = computed(() => {
+    return planet.value ? buildingLogic.calculateUsedSpace(planet.value) + queuedBuildingSpace.value : 0
+  })
+
+  const remainingBuildingSpace = computed(() => {
+    return planet.value ? Math.max(0, buildingLogic.calculateAvailableBuildingSpace(planet.value)) : 0
+  })
+
+  const hasInsufficientBuildingSpace = (buildingType: BuildingType): boolean => {
+    const currentPlanet = planet.value
+    if (!currentPlanet) return false
+    const maxLevel = BUILDINGS.value[buildingType].maxLevel
+    if (maxLevel !== undefined && getBuildingLevel(buildingType) >= maxLevel) return false
+    return !buildingLogic.checkSpaceAvailable(currentPlanet, buildingType)
   }
 
   // 升级建筑

@@ -415,6 +415,8 @@ export default {
   buildingsView: {
     title: 'Gebäude',
     spaceUsage: 'Platzbedarf',
+    insufficientBuildingSpace: 'Nicht genug Baufläche. {remaining} Felder frei, {required} für diese Stufe benötigt.',
+    queuedBuildingSpace: 'Die Bauwarteschlange reserviert {fields} Felder',
     upgradeCost: 'Ausbaukosten',
     build: 'Bauen',
     upgrade: 'Ausbauen',

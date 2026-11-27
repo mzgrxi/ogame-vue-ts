@@ -414,6 +414,8 @@ export default {
   buildingsView: {
     title: 'Buildings',
     spaceUsage: 'Space Usage',
+    insufficientBuildingSpace: 'Not enough building space. {remaining} fields free, {required} needed for this level.',
+    queuedBuildingSpace: 'Construction queue reserves {fields} fields',
     upgradeCost: 'Upgrade Cost',
     build: 'Build',
     upgrade: 'Upgrade',
