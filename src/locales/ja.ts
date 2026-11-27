@@ -54,6 +54,8 @@ export default {
     insufficientSpace: 'スペースが不足しています',
     buildingLevelZero: '建物レベルが0のため、解体できません',
     researchQueueFull: '研究キューが満杯です',
+    buildingAlreadyInQueue: 'この建物は建設または解体中です',
+    levelAlreadyReached: '目標レベルに達しています。この項目は削除できます。',
     technologyAlreadyInQueue: 'この技術は研究中です',
     moonExists: '月は既に存在します',
     insufficientDebris: '残骸フィールドが不足しています',
@@ -412,6 +414,8 @@ export default {
     resourcesReady: '準備完了',
     waitingResources: '待機中',
     waitingQueueFull: '待機キューが満杯です',
+    waitingReady: '実行キューへの移行待ち',
+    waitingResearchLab: '研究所が必要です',
     movedToQueue: 'タスクがキューに移動しました'
   },
   shipyard: {

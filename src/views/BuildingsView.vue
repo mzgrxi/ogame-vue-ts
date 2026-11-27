@@ -106,8 +106,12 @@
               {{ t('buildingsView.insufficientBuildingSpace', { remaining: remainingBuildingSpace, required: BUILDINGS[buildingType].spaceUsage }) }}
             </p>
 
+            <p v-if="getUpgradeQueueNotice(buildingType)" class="text-xs text-destructive">
+              {{ t(getUpgradeQueueNotice(buildingType)!) }}
+            </p>
+
             <!-- 升级按钮 -->
-            <Button @click="handleUpgrade(buildingType, $event)" :disabled="!canUpgrade(buildingType)" class="w-full">
+            <Button @click="handleUpgrade(buildingType, $event)" :disabled="!!upgradeBlockers[buildingType]" class="w-full">
               {{ getUpgradeButtonText(buildingType) }}
             </Button>
 
@@ -433,43 +437,29 @@
     return requirementsByBuilding
   })
 
-  // 检查是否可以升级
-  const canUpgrade = (buildingType: BuildingType): boolean => {
-    if (!planet.value) return false
+  const upgradeBlockers = computed(() => {
+    const blockers: Partial<Record<BuildingType, string>> = {}
+    const currentPlanet = planet.value
+    if (!currentPlanet) return blockers
 
-    const config = BUILDINGS.value[buildingType]
-    const currentLevel = getBuildingLevel(buildingType)
-
-    // 检查是否达到等级上限
-    if (config.maxLevel !== undefined && currentLevel >= config.maxLevel) {
-      return false
+    for (const buildingType of availableBuildings.value) {
+      const maxLevel = BUILDINGS.value[buildingType].maxLevel
+      if (maxLevel !== undefined && getBuildingLevel(buildingType) >= maxLevel) {
+        blockers[buildingType] = 'buildingsView.maxLevelReached'
+        continue
+      }
+      blockers[buildingType] = buildingValidation.validateBuildingUpgrade(
+        currentPlanet, buildingType, gameStore.player.technologies, gameStore.player.officers
+      ).reason
     }
+    return blockers
+  })
 
-    // 检查建造队列是否已满（只计算建筑类型的队列项）
-    const bonuses = officerLogic.calculateActiveBonuses(gameStore.player.officers, Date.now())
-    const maxQueue = publicLogic.getMaxBuildQueue(planet.value, bonuses.additionalBuildQueue)
-    const buildingQueueCount = planet.value.buildQueue.filter(item => item.type === 'building' || item.type === 'demolish').length
-    if (buildingQueueCount >= maxQueue) {
-      return false
+  const getUpgradeQueueNotice = (buildingType: BuildingType): string | undefined => {
+    const blocker = upgradeBlockers.value[buildingType]
+    if (blocker === 'errors.buildQueueFull' || blocker === 'errors.buildingAlreadyInQueue' || blocker === 'errors.insufficientResources') {
+      return blocker
     }
-
-    // 检查前置条件
-    const validation = buildingValidation.validateBuildingUpgrade(
-      planet.value,
-      buildingType,
-      gameStore.player.technologies,
-      gameStore.player.officers
-    )
-    if (!validation.valid) return false
-
-    const cost = getBuildingCost(buildingType, currentLevel + 1)
-
-    return (
-      planet.value.resources.metal >= cost.metal &&
-      planet.value.resources.crystal >= cost.crystal &&
-      planet.value.resources.deuterium >= cost.deuterium &&
-      planet.value.resources.darkMatter >= cost.darkMatter
-    )
   }
 
   const getBuildingCost = (buildingType: BuildingType, targetLevel: number): Resources => {

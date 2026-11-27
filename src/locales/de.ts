@@ -54,6 +54,8 @@ export default {
     insufficientSpace: 'Unzureichender Platz',
     buildingLevelZero: 'Gebäudelevel ist 0, kann nicht abgerissen werden',
     researchQueueFull: 'Forschungsauftrag voll',
+    buildingAlreadyInQueue: 'Für dieses Gebäude läuft bereits ein Bau- oder Abrissauftrag',
+    levelAlreadyReached: 'Zielstufe erreicht. Dieser Eintrag kann entfernt werden.',
     technologyAlreadyInQueue: 'Diese Technologie wird bereits erforscht',
     moonExists: 'Mond existiert bereits',
     insufficientDebris: 'Unzureichendes Trümmerfeld',
@@ -400,6 +402,8 @@ export default {
     resourcesReady: 'Bereit',
     waitingResources: 'Warten',
     waitingQueueFull: 'Warteschlange ist voll',
+    waitingReady: 'Bereit für die aktive Warteschlange',
+    waitingResearchLab: 'Forschungslabor erforderlich',
     movedToQueue: 'Aufgabe in Warteschlange verschoben'
   },
   overview: {

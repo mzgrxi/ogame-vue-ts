@@ -55,6 +55,8 @@ export default {
     insufficientSpace: 'Insufficient space',
     buildingLevelZero: 'Building level is 0, cannot demolish',
     researchQueueFull: 'Research queue full',
+    buildingAlreadyInQueue: 'This building already has a construction or demolition task',
+    levelAlreadyReached: 'Target level reached. You can remove this item.',
     technologyAlreadyInQueue: 'This technology is already being researched',
     moonExists: 'Moon already exists',
     insufficientDebris: 'Insufficient debris field',
@@ -399,6 +401,8 @@ export default {
     resourcesReady: 'Ready',
     waitingResources: 'Waiting',
     waitingQueueFull: 'Waiting queue is full',
+    waitingReady: 'Ready to enter the active queue',
+    waitingResearchLab: 'Research lab required',
     movedToQueue: 'Task moved to queue'
   },
   overview: {

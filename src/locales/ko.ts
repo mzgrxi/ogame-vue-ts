@@ -54,6 +54,8 @@ export default {
     insufficientSpace: '공간 부족',
     buildingLevelZero: '건물 레벨이 0이므로 철거할 수 없습니다',
     researchQueueFull: '연구 대기열 가득 참',
+    buildingAlreadyInQueue: '이 건물은 이미 건설 또는 철거 중입니다',
+    levelAlreadyReached: '목표 레벨에 도달했습니다. 이 항목을 제거할 수 있습니다.',
     technologyAlreadyInQueue: '이미 연구 중인 기술입니다',
     moonExists: '위성이 이미 존재합니다',
     insufficientDebris: '잔해장 부족',
@@ -386,6 +388,8 @@ export default {
     resourcesReady: '준비 완료',
     waitingResources: '대기 중',
     waitingQueueFull: '대기열이 가득 찼습니다',
+    waitingReady: '실행 대기열로 이동할 준비 완료',
+    waitingResearchLab: '연구소가 필요합니다',
     movedToQueue: '작업이 대기열로 이동되었습니다'
   },
   overview: {

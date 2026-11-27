@@ -53,6 +53,8 @@ export default {
     insufficientSpace: 'Espacio insuficiente',
     buildingLevelZero: 'El nivel del edificio es 0, no se puede demoler',
     researchQueueFull: 'Cola de investigación llena',
+    buildingAlreadyInQueue: 'Este edificio ya está en construcción o demolición',
+    levelAlreadyReached: 'Nivel objetivo alcanzado. Puedes eliminar esta tarea.',
     technologyAlreadyInQueue: 'Esta tecnología ya se está investigando',
     moonExists: 'La luna ya existe',
     insufficientDebris: 'Campo de escombros insuficiente',
@@ -392,6 +394,8 @@ export default {
     resourcesReady: 'Listo',
     waitingResources: 'Esperando',
     waitingQueueFull: 'La cola de espera está llena',
+    waitingReady: 'Listo para pasar a la cola activa',
+    waitingResearchLab: 'Se requiere un laboratorio de investigación',
     movedToQueue: 'Tarea movida a la cola'
   },
   overview: {

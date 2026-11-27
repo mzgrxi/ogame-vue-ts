@@ -55,6 +55,8 @@ export default {
     insufficientSpace: '空間不足',
     buildingLevelZero: '建築等級為0，無法拆除',
     researchQueueFull: '研究隊列已滿',
+    buildingAlreadyInQueue: '該建築已有建造或拆除任務',
+    levelAlreadyReached: '目標等級已達到，可移除此項',
     technologyAlreadyInQueue: '該科技正在研究',
     moonExists: '已存在月球',
     insufficientDebris: '殘骸場不足',
@@ -394,6 +396,8 @@ export default {
     resourcesReady: '資源就緒',
     waitingResources: '等待資源',
     waitingQueueFull: '等待佇列已滿',
+    waitingReady: '等待轉入正式佇列',
+    waitingResearchLab: '需要研究實驗室',
     movedToQueue: '任務已移至正式佇列'
   },
   overview: {
