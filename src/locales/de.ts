@@ -456,6 +456,8 @@ export default {
   shipyardView: {
     title: 'Raumschiffwerft',
     fleetStorage: 'Flottenspeicher',
+    queuedFleetStorage: 'Bauwarteschlange belegt {amount}',
+    maxShipsByStorage: 'Nicht genug Flottenspeicher. Platz für höchstens {count} Schiffe.',
     attack: 'Angriff',
     missileAttack: 'Raketenangriff',
     shield: 'Schild',

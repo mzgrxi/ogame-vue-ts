@@ -459,6 +459,8 @@ export default {
   shipyardView: {
     title: 'Верфь',
     fleetStorage: 'Хранилище флота',
+    queuedFleetStorage: 'Очередь строительства занимает {amount}',
+    maxShipsByStorage: 'Недостаточно места для флота. Свободного места хватит максимум на {count} кораблей.',
     missileAttack: 'Ракетная атака',
     shield: 'Щит',
     speed: 'Скорость',

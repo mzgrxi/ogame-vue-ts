@@ -450,6 +450,8 @@ export default {
   shipyardView: {
     title: '船塢',
     fleetStorage: '艦隊倉儲',
+    queuedFleetStorage: '其中建造佇列占用 {amount}',
+    maxShipsByStorage: '艦隊倉儲空間不足。按剩餘空間最多可建造 {count} 架。',
     attack: '攻擊力',
     missileAttack: '導彈攻擊',
     shield: '護盾',

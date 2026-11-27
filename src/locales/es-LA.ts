@@ -447,6 +447,8 @@ export default {
   shipyardView: {
     title: 'Astillero',
     fleetStorage: 'Almacenamiento de Flota',
+    queuedFleetStorage: 'La cola de construcción ocupa {amount}',
+    maxShipsByStorage: 'Espacio de flota insuficiente. Hay espacio para un máximo de {count} naves.',
     attack: 'Ataque',
     missileAttack: 'Ataque de Misil',
     shield: 'Escudo',

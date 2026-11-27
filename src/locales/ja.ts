@@ -491,6 +491,8 @@ export default {
   shipyardView: {
     title: '造船所',
     fleetStorage: '艦隊ストレージ',
+    queuedFleetStorage: '建造キューの使用量：{amount}',
+    maxShipsByStorage: '艦隊ストレージが不足しています。残り容量で建造できるのは最大 {count} 隻です。',
     owned: '所有',
     attack: '攻撃力',
     missileAttack: 'ミサイル攻撃',

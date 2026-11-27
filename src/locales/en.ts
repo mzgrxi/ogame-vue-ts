@@ -454,6 +454,8 @@ export default {
   shipyardView: {
     title: 'Shipyard',
     fleetStorage: 'Fleet Storage',
+    queuedFleetStorage: 'Construction queue uses {amount}',
+    maxShipsByStorage: 'Insufficient fleet storage. There is room for up to {count} ships.',
     attack: 'Attack',
     missileAttack: 'Missile Attack',
     shield: 'Shield',

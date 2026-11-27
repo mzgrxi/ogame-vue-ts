@@ -72,6 +72,12 @@ export const calculateQueueFleetStorageUsage = (buildQueue: Array<{ type: string
   return queueUsage
 }
 
+const getAvailableFleetStorage = (planet: Planet, technologies: Record<TechnologyType, number>): number => {
+  return calculateMaxFleetStorage(planet, technologies)
+    - calculateFleetStorageUsage(planet.fleet)
+    - calculateQueueFleetStorageUsage(planet.buildQueue)
+}
+
 /**
  * 检查是否有足够的舰队仓储空间建造新舰船
  * @param planet 星球对象
@@ -86,12 +92,7 @@ export const hasEnoughFleetStorage = (
   quantity: number,
   technologies: Record<TechnologyType, number>
 ): boolean => {
-  const currentUsage = calculateFleetStorageUsage(planet.fleet)
-  const queueUsage = calculateQueueFleetStorageUsage(planet.buildQueue)
-  const maxStorage = calculateMaxFleetStorage(planet, technologies)
-  const newShipUsage = SHIPS[shipType].storageUsage * quantity
-
-  return currentUsage + queueUsage + newShipUsage <= maxStorage
+  return SHIPS[shipType].storageUsage * quantity <= getAvailableFleetStorage(planet, technologies)
 }
 
 /**
@@ -102,15 +103,11 @@ export const hasEnoughFleetStorage = (
  * @returns 最大可建造数量
  */
 export const getMaxBuildableShips = (planet: Planet, shipType: ShipType, technologies: Record<TechnologyType, number>): number => {
-  const currentUsage = calculateFleetStorageUsage(planet.fleet)
-  const maxStorage = calculateMaxFleetStorage(planet, technologies)
-  const availableStorage = maxStorage - currentUsage
+  const availableStorage = getAvailableFleetStorage(planet, technologies)
   const shipStorageUsage = SHIPS[shipType].storageUsage
 
+  if (availableStorage < 0) return 0
   if (shipStorageUsage === 0) return Number.MAX_SAFE_INTEGER
-
-  // 如果当前已经超限（舰队返回等情况），则不允许建造新舰船
-  if (availableStorage <= 0) return 0
 
   return Math.floor(availableStorage / shipStorageUsage)
 }

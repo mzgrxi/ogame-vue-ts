@@ -440,6 +440,8 @@ export default {
   shipyardView: {
     title: '조선소',
     fleetStorage: '함대 저장소',
+    queuedFleetStorage: '건조 대기열이 {amount} 사용 중',
+    maxShipsByStorage: '함대 저장 공간이 부족합니다. 남은 공간으로 최대 {count}척을 건조할 수 있습니다.',
     attack: '공격력',
     missileAttack: '미사일 공격',
     shield: '실드',
