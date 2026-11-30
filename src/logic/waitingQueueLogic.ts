@@ -329,7 +329,9 @@ export const processResearchWaitingQueue = (
 
     const techType = item.itemType as TechnologyType
     const currentLevel = player.technologies[techType] || 0
-    const { queueItem } = researchValidation.executeTechnologyResearch(currentPlanet, techType, currentLevel, officers, player.technologies)
+    const { queueItem } = researchValidation.executeTechnologyResearch(
+      currentPlanet, techType, currentLevel, officers, player.technologies, player.planets
+    )
     player.researchQueue.push(queueItem)
     removeFromResearchWaitingQueue(player, item.id)
     executed.push(item)
