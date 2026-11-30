@@ -31,6 +31,10 @@
       </div>
     </div>
 
+    <p class="mb-3 text-sm text-muted-foreground">
+      {{ t(planet.isMoon ? 'buildingsView.moonBuildingList' : 'buildingsView.planetBuildingList') }}
+    </p>
+
     <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
       <Card v-for="buildingType in availableBuildings" :key="buildingType" :data-building="buildingType" class="relative">
         <!-- 前置条件遮罩 -->
@@ -54,7 +58,7 @@
         </CardHeader>
         <CardContent>
           <div class="space-y-3">
-            <div class="text-xs sm:text-sm space-y-1.5 sm:space-y-2">
+            <div v-if="upgradeBlockers[buildingType] !== 'buildingsView.maxLevelReached'" class="text-xs sm:text-sm space-y-1.5 sm:space-y-2">
               <p class="text-muted-foreground mb-1 sm:mb-2">{{ t('buildingsView.upgradeCost') }}</p>
               <div class="space-y-1 sm:space-y-1.5">
                 <div
@@ -82,7 +86,7 @@
               </div>
             </div>
 
-            <div class="text-xs sm:text-sm space-y-0.5 sm:space-y-1">
+            <div v-if="upgradeBlockers[buildingType] !== 'buildingsView.maxLevelReached'" class="text-xs sm:text-sm space-y-0.5 sm:space-y-1">
               <div class="flex items-center gap-1.5 text-muted-foreground">
                 <Clock :size="14" class="shrink-0" />
                 <span>{{ formatTime(getBuildingTime(buildingType, getBuildingLevel(buildingType) + 1)) }}</span>

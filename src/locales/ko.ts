@@ -9,6 +9,7 @@ export default {
     agreeAndStart: '동의 후 시작'
   },
   common: {
+    switchToPlanetToUnlock: '위 건물 조건을 충족하는 행성으로 전환하세요.',
     confirm: '확인',
     cancel: '취소',
     save: '저장',
@@ -404,6 +405,8 @@ export default {
     tabConsumption: '소비 상세'
   },
   buildingsView: {
+    planetBuildingList: '행성에서 건설할 수 있는 건물입니다. 달 전용 건물은 달에서 볼 수 있습니다.',
+    moonBuildingList: '달에서 건설할 수 있는 건물입니다. 행성 전용 건물은 행성에서 볼 수 있습니다.',
     title: '건물',
     spaceUsage: '공간 사용',
     insufficientBuildingSpace: '건설 공간이 부족합니다. 남은 공간은 {remaining}칸이며 이 레벨에는 {required}칸이 필요합니다.',

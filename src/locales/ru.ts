@@ -9,6 +9,7 @@ export default {
     agreeAndStart: 'Согласиться и начать'
   },
   common: {
+    switchToPlanetToUnlock: 'Переключитесь на планету, где выполнено указанное требование к постройке.',
     confirm: 'Подтвердить',
     cancel: 'Отмена',
     save: 'Сохранить',
@@ -421,6 +422,8 @@ export default {
     tabConsumption: 'Детали потребления'
   },
   buildingsView: {
+    planetBuildingList: 'Здесь показаны здания для планет. Здания только для лун можно посмотреть на луне.',
+    moonBuildingList: 'Здесь показаны здания для лун. Здания только для планет можно посмотреть на планете.',
     title: 'Здания',
     spaceUsage: 'Использование полей',
     insufficientBuildingSpace: 'Недостаточно места для строительства. Свободно полей: {remaining}, требуется для этого уровня: {required}.',

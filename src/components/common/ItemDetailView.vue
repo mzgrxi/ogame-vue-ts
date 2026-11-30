@@ -452,7 +452,7 @@
   import * as shipLogic from '@/logic/shipLogic'
   import * as oreDepositLogic from '@/logic/oreDepositLogic'
   import * as resourceLogic from '@/logic/resourceLogic'
-  import { SHIPS, DEFENSES, ORE_DEPOSIT_CONFIG } from '@/config/gameConfig'
+  import { BUILDINGS, TECHNOLOGIES, SHIPS, DEFENSES, ORE_DEPOSIT_CONFIG } from '@/config/gameConfig'
   import { formatTime } from '@/utils/format'
   import { Progress } from '@/components/ui/progress'
   import ResourceIcon from '@/components/common/ResourceIcon.vue'
@@ -779,8 +779,12 @@
   const levelRange = computed(() => {
     if (props.type !== 'building' && props.type !== 'technology') return []
     const current = props.currentLevel || 0
+    const maxLevel = props.type === 'building'
+      ? BUILDINGS[props.itemType as BuildingType].maxLevel
+      : TECHNOLOGIES[props.itemType as TechnologyType].maxLevel
+    const lastLevel = Math.max(current, Math.min(current + 10, maxLevel ?? Infinity))
     const levels = []
-    for (let i = current; i <= current + 10; i++) {
+    for (let i = current; i <= lastLevel; i++) {
       levels.push(i)
     }
     return levels

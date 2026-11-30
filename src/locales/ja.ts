@@ -9,6 +9,7 @@ export default {
     agreeAndStart: '同意して開始'
   },
   common: {
+    switchToPlanetToUnlock: '上記の建物条件を満たす惑星に切り替えてください。',
     confirm: '確認',
     cancel: 'キャンセル',
     save: '保存',
@@ -452,6 +453,8 @@ export default {
     tabConsumption: '消費詳細'
   },
   buildingsView: {
+    planetBuildingList: '惑星で建設できる建物を表示しています。月専用の建物は月で確認できます。',
+    moonBuildingList: '月で建設できる建物を表示しています。惑星専用の建物は惑星で確認できます。',
     title: '建物',
     usedSpace: '使用済みスペース',
     spaceUsage: 'スペース使用量',

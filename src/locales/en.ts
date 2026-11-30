@@ -9,6 +9,7 @@ export default {
     agreeAndStart: 'Agree & Start'
   },
   common: {
+    switchToPlanetToUnlock: 'Switch to a planet that meets the building requirement above.',
     confirm: 'Confirm',
     cancel: 'Cancel',
     save: 'Save',
@@ -417,6 +418,8 @@ export default {
     tabConsumption: 'Consumption Details'
   },
   buildingsView: {
+    planetBuildingList: 'This list shows buildings available on planets. Switch to a moon to see moon-only buildings.',
+    moonBuildingList: 'This list shows buildings available on moons. Switch to a planet to see planet-only buildings.',
     title: 'Buildings',
     spaceUsage: 'Space Usage',
     insufficientBuildingSpace: 'Not enough building space. {remaining} fields free, {required} needed for this level.',

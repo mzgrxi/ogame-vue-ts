@@ -9,6 +9,7 @@ export default {
     agreeAndStart: '同意并开始'
   },
   common: {
+    switchToPlanetToUnlock: '请切换到满足上述建筑条件的行星。',
     confirm: '确认',
     cancel: '取消',
     save: '保存',
@@ -416,6 +417,8 @@ export default {
     tabConsumption: '消耗详情'
   },
   buildingsView: {
+    planetBuildingList: '这里显示行星可建造的建筑。月球专属建筑需在月球上查看。',
+    moonBuildingList: '这里显示月球可建造的建筑。行星专属建筑需在行星上查看。',
     title: '建筑',
     spaceUsage: '占用空间',
     insufficientBuildingSpace: '建筑空间不足。剩余 {remaining} 格，本级需要 {required} 格。',

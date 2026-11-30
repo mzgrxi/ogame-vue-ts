@@ -9,6 +9,7 @@ export default {
     agreeAndStart: 'Zustimmen & Starten'
   },
   common: {
+    switchToPlanetToUnlock: 'Wechsle zu einem Planeten, der die obige Bauvoraussetzung erfüllt.',
     confirm: 'Bestätigen',
     cancel: 'Abbrechen',
     save: 'Speichern',
@@ -418,6 +419,8 @@ export default {
     tabConsumption: 'Verbrauchsdetails'
   },
   buildingsView: {
+    planetBuildingList: 'Diese Liste zeigt Gebäude für Planeten. Mondgebäude findest du auf einem Mond.',
+    moonBuildingList: 'Diese Liste zeigt Gebäude für Monde. Planetengebäude findest du auf einem Planeten.',
     title: 'Gebäude',
     spaceUsage: 'Platzbedarf',
     insufficientBuildingSpace: 'Nicht genug Baufläche. {remaining} Felder frei, {required} für diese Stufe benötigt.',

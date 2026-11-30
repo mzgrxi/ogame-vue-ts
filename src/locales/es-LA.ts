@@ -9,6 +9,7 @@ export default {
     agreeAndStart: 'Aceptar e Iniciar'
   },
   common: {
+    switchToPlanetToUnlock: 'Cambia a un planeta que cumpla el requisito de construcción indicado.',
     confirm: 'Confirmar',
     cancel: 'Cancelar',
     save: 'Guardar',
@@ -410,6 +411,8 @@ export default {
     tabConsumption: 'Detalles de Consumo'
   },
   buildingsView: {
+    planetBuildingList: 'Esta lista muestra edificios disponibles en planetas. Cambia a una luna para ver sus edificios exclusivos.',
+    moonBuildingList: 'Esta lista muestra edificios disponibles en lunas. Cambia a un planeta para ver sus edificios exclusivos.',
     spaceUsage: 'Uso de Espacio',
     insufficientBuildingSpace: 'Espacio de construcción insuficiente. Quedan {remaining} campos y este nivel requiere {required}.',
     queuedBuildingSpace: 'La cola de construcción reserva {fields} campos',
