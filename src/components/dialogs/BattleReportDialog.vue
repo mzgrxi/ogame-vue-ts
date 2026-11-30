@@ -44,13 +44,16 @@
           <!-- 战斗双方信息 -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <!-- 攻击方星球 -->
-            <div class="p-4 bg-muted/50 rounded-lg border">
+            <div class="p-4 rounded-lg border" :class="getSideStyle('attacker')">
               <div class="flex items-center gap-3">
                 <div class="p-2 bg-background rounded-full border">
                   <Sword class="h-5 w-5" />
                 </div>
                 <div class="flex-1 min-w-0">
-                  <p class="font-semibold">{{ t('simulatorView.attacker') }}</p>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <p class="font-semibold">{{ t('simulatorView.attacker') }}</p>
+                    <Badge v-if="isPlayerAttacker" variant="outline" class="text-current">{{ t('ranking.you') }}</Badge>
+                  </div>
                   <p v-if="attackerPlanet" class="text-sm text-muted-foreground truncate">
                     {{ attackerPlanet.name }} [{{ attackerPlanet.position.galaxy }}:{{ attackerPlanet.position.system }}:{{
                       attackerPlanet.position.position
@@ -62,13 +65,16 @@
             </div>
 
             <!-- 防守方星球 -->
-            <div class="p-4 bg-muted/50 rounded-lg border">
+            <div class="p-4 rounded-lg border" :class="getSideStyle('defender')">
               <div class="flex items-center gap-3">
                 <div class="p-2 bg-background rounded-full border">
                   <ShieldIcon class="h-5 w-5" />
                 </div>
                 <div class="flex-1 min-w-0">
-                  <p class="font-semibold">{{ t('simulatorView.defender') }}</p>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <p class="font-semibold">{{ t('simulatorView.defender') }}</p>
+                    <Badge v-if="isPlayerDefender" variant="outline" class="text-current">{{ t('ranking.you') }}</Badge>
+                  </div>
                   <p v-if="defenderPlanet" class="text-sm text-muted-foreground truncate">
                     {{ defenderPlanet.name }} [{{ defenderPlanet.position.galaxy }}:{{ defenderPlanet.position.system }}:{{
                       defenderPlanet.position.position
@@ -458,8 +464,26 @@
   // 判断玩家是攻击方还是防守方
   const isPlayerAttacker = computed(() => {
     if (!props.report) return false
-    return gameStore.player.planets.some(p => p.id === props.report!.attackerPlanetId)
+    return props.report.attackerId === gameStore.player.id ||
+      (!props.report.attackerId && gameStore.player.planets.some(planet => planet.id === props.report!.attackerPlanetId))
   })
+
+  const isPlayerDefender = computed(() => {
+    if (!props.report) return false
+    return props.report.defenderId === gameStore.player.id ||
+      (!props.report.defenderId && gameStore.player.planets.some(planet => planet.id === props.report!.defenderPlanetId))
+  })
+
+  const getSideStyle = (side: 'attacker' | 'defender') => {
+    if (props.report?.winner === 'draw') {
+      return side === 'attacker'
+        ? 'bg-blue-50 border-blue-300 text-blue-800 dark:bg-blue-950/40 dark:border-blue-700 dark:text-blue-200'
+        : 'bg-violet-50 border-violet-300 text-violet-800 dark:bg-violet-950/40 dark:border-violet-700 dark:text-violet-200'
+    }
+    return props.report?.winner === side
+      ? 'bg-green-50 border-green-300 text-green-800 dark:bg-green-950/40 dark:border-green-700 dark:text-green-200'
+      : 'bg-red-50 border-red-300 text-red-800 dark:bg-red-950/40 dark:border-red-700 dark:text-red-200'
+  }
 
   // 判断玩家是否胜利
   const isPlayerVictory = computed(() => {
@@ -499,7 +523,7 @@
   const getPlayerResultStyle = () => {
     if (!props.report) return 'bg-gray-50 dark:bg-gray-950/30 border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300'
     if (props.report.winner === 'draw')
-      return 'bg-gray-50 dark:bg-gray-950/30 border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300'
+      return 'bg-amber-100 border-amber-400 text-amber-900 dark:bg-amber-950/40 dark:border-amber-600 dark:text-amber-200'
     if (isPlayerVictory.value)
       return 'bg-green-50 dark:bg-green-950/30 border-green-300 dark:border-green-800 text-green-700 dark:text-green-300'
     return 'bg-red-50 dark:bg-red-950/30 border-red-300 dark:border-red-800 text-red-700 dark:text-red-300'
