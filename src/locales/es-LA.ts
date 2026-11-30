@@ -594,6 +594,7 @@ export default {
     unknownPlanet: 'Planeta Desconocido',
     fleetMissionSlots: 'Espacios de Misión de Flota',
     noShipsSelected: 'No se han seleccionado naves',
+    invalidTargetCoordinates: 'Introduce coordenadas de destino dentro del rango permitido.',
     cannotSendToOwnPlanet: 'No puedes enviar flota a tu propio planeta',
     cargoExceedsCapacity: 'La carga excede la capacidad',
     noColonyShip: 'Se requiere nave colonizadora para misión de colonización',

@@ -157,6 +157,10 @@ export const validateFleetDispatch = (
   reason?: string
   fuelNeeded?: number
 } => {
+  if (Object.values(cargo).some(amount => !Number.isFinite(amount) || amount < 0)) {
+    return { valid: false, reason: 'errors.invalidQuantity' }
+  }
+
   // 计算军官加成
   const bonuses = officerLogic.calculateActiveBonuses(officers, Date.now())
 
@@ -176,6 +180,10 @@ export const validateFleetDispatch = (
   const fuelNeeded = shipLogic.calculateFleetFuelConsumption(fleet, bonuses.fuelConsumptionReduction, cargo)
   if (planet.resources.deuterium < fuelNeeded) {
     return { valid: false, reason: 'errors.insufficientFuel', fuelNeeded }
+  }
+
+  if (!resourceLogic.checkResourcesAvailable(planet.resources, { ...cargo, deuterium: cargo.deuterium + fuelNeeded })) {
+    return { valid: false, reason: 'errors.insufficientResources' }
   }
 
   return { valid: true, fuelNeeded }

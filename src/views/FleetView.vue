@@ -289,7 +289,10 @@
         </Card>
 
         <!-- 派遣按钮 -->
-        <Button @click="handleSendFleet" :disabled="!canSendFleet()" class="w-full" size="lg">{{ t('fleetView.sendFleet') }}</Button>
+        <p v-if="dispatchValidation.errorKey" class="text-sm text-destructive" aria-live="polite">
+          {{ t(dispatchValidation.errorKey) }}
+        </p>
+        <Button @click="handleSendFleet" :disabled="!dispatchValidation.valid" class="w-full" size="lg">{{ t('fleetView.sendFleet') }}</Button>
       </TabsContent>
 
       <!-- 飞行任务 -->
@@ -1166,9 +1169,18 @@
     return total
   }
 
+  const dispatchCargo = computed<Resources>(() => ({
+    metal: cargo.value.metal || 0,
+    crystal: cargo.value.crystal || 0,
+    deuterium: cargo.value.deuterium || 0,
+    darkMatter: cargo.value.darkMatter || 0,
+    energy: 0
+  }))
+
   // 计算总货物
   const getTotalCargo = (): number => {
-    return cargo.value.metal + cargo.value.crystal + cargo.value.deuterium + cargo.value.darkMatter
+    const { metal, crystal, deuterium, darkMatter } = dispatchCargo.value
+    return metal + crystal + deuterium + darkMatter
   }
 
   // 检查是否有携带资源
@@ -1179,7 +1191,7 @@
   // 计算燃料消耗（包含货物重量影响）
   const getFuelConsumption = (): number => {
     const bonuses = officerLogic.calculateActiveBonuses(gameStore.player.officers, Date.now())
-    return shipLogic.calculateFleetFuelConsumption(selectedFleet.value, bonuses.fuelConsumptionReduction, cargo.value)
+    return shipLogic.calculateFleetFuelConsumption(selectedFleet.value, bonuses.fuelConsumptionReduction, selectedMission.value === MissionType.Transport ? dispatchCargo.value : emptyCargo)
   }
 
   // 计算飞行时间
@@ -1201,9 +1213,20 @@
 
   // 检查是否可以派遣
   const canSendFleet = (): { valid: boolean; errorKey?: string } => {
+    if (Object.values(selectedFleet.value).some(count => count && (!Number.isInteger(count) || count < 0))) {
+      return { valid: false, errorKey: 'errors.invalidQuantity' }
+    }
+
     // 检查是否选择了舰船
     const hasShips = Object.values(selectedFleet.value).some(count => count > 0)
     if (!hasShips) return { valid: false, errorKey: 'fleetView.noShipsSelected' }
+
+    if (coordinateFields.some(({ key, max }) => {
+      const value = targetPosition.value[key]
+      return !Number.isInteger(value) || value < 1 || value > max
+    })) {
+      return { valid: false, errorKey: 'fleetView.invalidTargetCoordinates' }
+    }
 
     // 检查是否派遣到自己的星球
     // 回收任务、部署任务和运输任务除外：
@@ -1255,14 +1278,26 @@
       }
     }
 
-    return { valid: true }
+    if (!planet.value) return { valid: false, errorKey: 'errors.planetNotFound' }
+    const validation = shipValidation.validateFleetDispatch(
+      planet.value,
+      selectedFleet.value,
+      selectedMission.value === MissionType.Transport ? dispatchCargo.value : emptyCargo,
+      gameStore.player.officers,
+      gameStore.player.fleetMissions.length,
+      gameStore.player.technologies
+    )
+    return { valid: validation.valid, errorKey: validation.reason }
   }
+
+  const emptyCargo: Resources = { metal: 0, crystal: 0, deuterium: 0, darkMatter: 0, energy: 0 }
+  const dispatchValidation = computed(canSendFleet)
 
   const sendFleet = (
     targetPosition: { galaxy: number; system: number; position: number },
     missionType: MissionType,
     fleet: Partial<Fleet>,
-    cargo: Resources = { metal: 0, crystal: 0, deuterium: 0, darkMatter: 0, energy: 0 },
+    cargo: Resources = emptyCargo,
     isMoonTarget: boolean = false
   ): boolean => {
     if (!gameStore.currentPlanet) return false
@@ -1351,7 +1386,7 @@
       targetPosition.value,
       selectedMission.value,
       fleet,
-      selectedMission.value === MissionType.Transport ? cargo.value : undefined,
+      selectedMission.value === MissionType.Transport ? dispatchCargo.value : undefined,
       targetIsMoon.value
     )
 

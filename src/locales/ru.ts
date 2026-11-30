@@ -604,6 +604,7 @@ export default {
     unknownPlanet: 'Неизвестная планета',
     fleetMissionSlots: 'Слоты миссий флота',
     noShipsSelected: 'Корабли не выбраны',
+    invalidTargetCoordinates: 'Введите координаты цели в допустимом диапазоне.',
     cannotSendToOwnPlanet: 'Невозможно отправить флот на свою планету',
     cargoExceedsCapacity: 'Груз превышает вместимость',
     noColonyShip: 'Для колонизационной миссии требуется колониальный корабль',

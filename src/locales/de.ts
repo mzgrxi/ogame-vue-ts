@@ -605,6 +605,7 @@ export default {
     unknownPlanet: 'Unbekannter Planet',
     fleetMissionSlots: 'Flottenmissionsplätze',
     noShipsSelected: 'Keine Schiffe ausgewählt',
+    invalidTargetCoordinates: 'Gib Zielkoordinaten im gültigen Bereich ein.',
     cannotSendToOwnPlanet: 'Flotte kann nicht zu eigenem Planeten gesendet werden',
     cargoExceedsCapacity: 'Fracht überschreitet Kapazität',
     noColonyShip: 'Kolonieschiff für Kolonisierungsmission erforderlich',

@@ -623,6 +623,7 @@ export default {
     unknownPlanet: '未知の惑星',
     fleetMissionSlots: '艦隊ミッションスロット',
     noShipsSelected: '艦船が選択されていません',
+    invalidTargetCoordinates: '範囲内の目標座標を入力してください。',
     cannotSendToOwnPlanet: '自分の惑星に艦隊を派遣できません',
     cargoExceedsCapacity: '積載量が容量を超えています',
     noColonyShip: '植民ミッションにはコロニーシップが必要です',

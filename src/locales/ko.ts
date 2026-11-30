@@ -588,6 +588,7 @@ export default {
     unknownPlanet: '알 수 없는 행성',
     fleetMissionSlots: '함대 임무 슬롯',
     noShipsSelected: '선택된 함선 없음',
+    invalidTargetCoordinates: '허용 범위 내의 목표 좌표를 입력하세요.',
     cannotSendToOwnPlanet: '자신의 행성으로 함대를 파견할 수 없습니다',
     cargoExceedsCapacity: '적재량이 용량을 초과합니다',
     noColonyShip: '식민 임무를 위해 식민선이 필요합니다',

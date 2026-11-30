@@ -597,6 +597,7 @@ export default {
     unknownPlanet: '未知星球',
     fleetMissionSlots: '艦隊任務槽位',
     noShipsSelected: '未選擇艦船',
+    invalidTargetCoordinates: '請輸入範圍內的目標座標。',
     cannotSendToOwnPlanet: '無法派遣艦隊到自己的星球',
     cargoExceedsCapacity: '載貨量超出限制',
     noColonyShip: '需要殖民船才能執行殖民任務',
