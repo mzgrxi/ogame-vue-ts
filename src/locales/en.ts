@@ -407,6 +407,9 @@ export default {
     movedToQueue: 'Task moved to queue'
   },
   overview: {
+    energyBalance: 'Power balance {amount}/hour',
+    energyShortage: 'Power is insufficient. Metal, crystal and deuterium production has stopped.',
+    energyBalanceHelp: 'Power balance is generation minus consumption. Stored energy is tracked separately.',
     resourceOverview: 'Resources',
     fleetInfo: 'Fleet',
     currentShips: 'Ships on this planet',

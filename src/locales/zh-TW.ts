@@ -402,6 +402,9 @@ export default {
     movedToQueue: '任務已移至正式佇列'
   },
   overview: {
+    energyBalance: '供電餘量 {amount}/小時',
+    energyShortage: '目前供電不足，金屬、晶體和重氫礦場停產。',
+    energyBalanceHelp: '供電餘量等於發電量減去耗電量。電力庫存另計。',
     resourceOverview: '資源概覽',
     fleetInfo: '艦隊資訊',
     currentShips: '當前星球的艦船數量',

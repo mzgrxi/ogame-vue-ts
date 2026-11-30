@@ -394,6 +394,9 @@ export default {
     movedToQueue: '작업이 대기열로 이동되었습니다'
   },
   overview: {
+    energyBalance: '전력 수지 시간당 {amount}',
+    energyShortage: '전력이 부족해 금속, 크리스탈 및 중수소 생산이 중단되었습니다.',
+    energyBalanceHelp: '전력 수지는 발전량에서 소비량을 뺀 값입니다. 저장 전력은 별도로 표시됩니다.',
     resourceOverview: '자원 개요',
     fleetInfo: '함대',
     currentShips: '현재 행성의 함선 수',

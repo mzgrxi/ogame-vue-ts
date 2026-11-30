@@ -410,6 +410,9 @@ export default {
     quantity: 'Количество'
   },
   overview: {
+    energyBalance: 'Баланс энергии {amount}/ч',
+    energyShortage: 'Недостаточно энергии. Добыча металла, кристаллов и дейтерия остановлена.',
+    energyBalanceHelp: 'Баланс энергии равен выработке за вычетом расхода. Запас энергии учитывается отдельно.',
     title: 'Обзор планеты',
     resourceOverview: 'Ресурсы',
     fleetInfo: 'Флот',

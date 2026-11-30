@@ -408,6 +408,9 @@ export default {
     movedToQueue: 'Aufgabe in Warteschlange verschoben'
   },
   overview: {
+    energyBalance: 'Energiebilanz {amount}/Stunde',
+    energyShortage: 'Zu wenig Energie. Die Produktion von Metall, Kristall und Deuterium steht still.',
+    energyBalanceHelp: 'Die Energiebilanz ist Erzeugung minus Verbrauch. Gespeicherte Energie wird separat erfasst.',
     resourceOverview: 'Ressourcen',
     fleetInfo: 'Flotte',
     currentShips: 'Schiffe auf diesem Planeten',

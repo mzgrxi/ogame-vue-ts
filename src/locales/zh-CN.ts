@@ -406,6 +406,9 @@ export default {
     movedToQueue: '任务已移至正式队列'
   },
   overview: {
+    energyBalance: '供电余量 {amount}/小时',
+    energyShortage: '当前供电不足，金属、晶体和重氢矿场停产。',
+    energyBalanceHelp: '供电余量等于发电量减去耗电量。电力库存另计。',
     resourceOverview: '资源概览',
     fleetInfo: '舰队',
     currentShips: '当前星球的舰船数量',

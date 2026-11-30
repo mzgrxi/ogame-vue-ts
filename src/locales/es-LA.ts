@@ -400,6 +400,9 @@ export default {
     movedToQueue: 'Tarea movida a la cola'
   },
   overview: {
+    energyBalance: 'Balance de energía {amount}/hora',
+    energyShortage: 'Falta energía. La producción de metal, cristal y deuterio está detenida.',
+    energyBalanceHelp: 'El balance resta el consumo a la generación. La energía almacenada se registra por separado.',
     resourceOverview: 'Recursos',
     fleetInfo: 'Flota',
     currentShips: 'Naves en este planeta',
