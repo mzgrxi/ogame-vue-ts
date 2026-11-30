@@ -1213,6 +1213,7 @@ export default {
     }
   },
   diplomacy: {
+    relationshipHelp: '友好表示 NPC 對你的關係。盟友是 NPC 之間的關係。對方接受贈禮後可提高好感，攻擊會降低目標好感，也可能影響其盟友。',
     sort: {
       label: '排序',
       ascending: '升序',

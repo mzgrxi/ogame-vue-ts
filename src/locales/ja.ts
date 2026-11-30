@@ -1244,6 +1244,7 @@ export default {
     }
   },
   diplomacy: {
+    relationshipHelp: '友好は NPC から見たあなたとの関係です。同盟は NPC 同士の関係です。贈り物を受け取ってもらうと評判が上がり、攻撃すると相手やその同盟先との評判に影響します。',
     sort: {
       label: '並び替え',
       ascending: '昇順',

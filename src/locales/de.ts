@@ -1219,6 +1219,7 @@ export default {
     }
   },
   diplomacy: {
+    relationshipHelp: 'Freundlich beschreibt die Beziehung zu dir. Bündnisse bestehen zwischen NPCs. Angenommene Geschenke verbessern den Ruf. Angriffe verschlechtern ihn beim Ziel und möglicherweise bei dessen Verbündeten.',
     sort: {
       label: 'Sortieren',
       ascending: 'Aufsteigend',

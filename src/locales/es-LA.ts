@@ -1227,6 +1227,7 @@ export default {
     }
   },
   diplomacy: {
+    relationshipHelp: 'Amistoso describe la relación del PNJ contigo. Las alianzas son entre PNJ. Los regalos aceptados mejoran la reputación. Atacar perjudica la reputación con el objetivo y puede afectar a sus aliados.',
     sort: {
       label: 'Ordenar',
       ascending: 'Ascendente',

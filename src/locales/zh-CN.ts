@@ -1204,6 +1204,7 @@ export default {
     }
   },
   diplomacy: {
+    relationshipHelp: '友好表示 NPC 对你的关系。盟友是 NPC 之间的关系。对方接受赠礼后可提高好感，攻击会降低目标好感，也可能影响其盟友。',
     title: '外交',
     description: '管理与NPC的外交关系',
     tabs: {

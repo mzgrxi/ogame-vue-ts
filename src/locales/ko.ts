@@ -1194,6 +1194,7 @@ export default {
     }
   },
   diplomacy: {
+    relationshipHelp: '우호는 NPC가 플레이어를 대하는 관계입니다. 동맹은 NPC끼리의 관계입니다. 선물을 받으면 평판이 올라가고 공격하면 대상과 그 동맹의 평판에 영향을 줄 수 있습니다.',
     sort: {
       label: '정렬',
       ascending: '오름차순',

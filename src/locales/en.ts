@@ -1235,6 +1235,7 @@ export default {
     }
   },
   diplomacy: {
+    relationshipHelp: 'Friendly describes how an NPC views you. Allies are relationships between NPCs. Accepted gifts improve reputation. Attacks lower target reputation and can also affect their allies.',
     title: 'Diplomacy',
     description: 'Manage diplomatic relations with NPCs',
     tabs: {
