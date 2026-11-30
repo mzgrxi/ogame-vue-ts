@@ -211,13 +211,26 @@
                   <span v-else>-</span>
                 </div>
               </div>
+              <p v-if="offer.demand" class="text-muted-foreground">
+                {{ t('npcBehavior.trade.demandHelp', {
+                  task: getTradeDemandName(offer.demand),
+                  missing: formatNumber(offer.demand.missingAmount),
+                  amount: formatNumber(getResourceInfo(offer.offeredResources)?.amount ?? 0)
+                }) }}
+              </p>
+              <p v-if="!isOfferExpired(offer) && tradeBlocker(offer)" class="text-destructive">
+                {{ t(tradeBlocker(offer)!) }}
+              </p>
+              <p v-else-if="!isOfferExpired(offer) && impactsWaitingTask(offer)" class="text-muted-foreground">
+                {{ t('npcBehavior.trade.queuedTaskImpact') }}
+              </p>
               <div class="flex gap-2 mt-2">
                 <Button
                   @click.stop="acceptTradeOffer(offer)"
                   variant="default"
                   size="sm"
                   class="flex-1"
-                  :disabled="isOfferExpired(offer) || !canAcceptTrade(offer)"
+                  :disabled="!!tradeBlocker(offer)"
                 >
                   {{ t('npcBehavior.trade.accept') }}
                 </Button>
@@ -510,7 +523,7 @@
   import NPCActivityDialog from '@/components/dialogs/NPCActivityDialog.vue'
   import ResourceIcon from '@/components/common/ResourceIcon.vue'
   import NumberWithTooltip from '@/components/common/NumberWithTooltip.vue'
-  import { formatDate } from '@/utils/format'
+  import { formatDate, formatNumber } from '@/utils/format'
   import {
     X,
     Sword,
@@ -542,6 +555,8 @@
   } from '@/types/game'
   import { MissionType } from '@/types/game'
   import { useNPCStore } from '@/stores/npcStore'
+  import { acceptTradeOffer as settleTradeOffer, getTradeBlocker, getTradeResource } from '@/logic/npcBehaviorLogic'
+  import { findWaitingResearchPlanet, getWaitingItemBlocker } from '@/logic/waitingQueueLogic'
   import * as diplomaticLogic from '@/logic/diplomaticLogic'
   import { toast } from 'vue-sonner'
 
@@ -1234,86 +1249,39 @@
     return invite.expiresAt <= now
   }
 
-  // 辅助函数：从资源对象中提取资源信息（兼容新旧格式）
-  // 用于模板显示和逻辑处理
-  const getResourceInfo = (resource: any): { type: 'metal' | 'crystal' | 'deuterium'; amount: number } | null => {
-    if (!resource) return null
+  const getResourceInfo = getTradeResource
+  const findTradeNpc = (offer: TradeOffer) => npcStore.npcs.find(npc => npc.id === offer.npcId)
+  const tradeBlocker = (offer: TradeOffer) => getTradeBlocker(offer, findTradeNpc(offer), gameStore.player)
 
-    // 新格式：{ type: 'metal', amount: 1000 }
-    if (resource.type && typeof resource.amount === 'number' && !isNaN(resource.amount)) {
-      return { type: resource.type, amount: resource.amount }
-    }
-
-    // 旧格式：{ metal: 1000, crystal: 0, deuterium: 0 }
-    if (typeof resource.metal === 'number' && resource.metal > 0) {
-      return { type: 'metal', amount: resource.metal }
-    }
-    if (typeof resource.crystal === 'number' && resource.crystal > 0) {
-      return { type: 'crystal', amount: resource.crystal }
-    }
-    if (typeof resource.deuterium === 'number' && resource.deuterium > 0) {
-      return { type: 'deuterium', amount: resource.deuterium }
-    }
-
-    return null
+  const getTradeDemandName = (demand: NonNullable<TradeOffer['demand']>) => {
+    const section = { building: 'buildings', ship: 'ships', defense: 'defenses', technology: 'technologies' }[demand.itemKind]
+    return t(`${section}.${demand.itemType}`)
   }
 
-  // 别名，供内部逻辑使用
-  const extractResourceInfo = getResourceInfo
-
-  // 检查是否可以接受贸易
-  const canAcceptTrade = (offer: TradeOffer): boolean => {
-    const planet = gameStore.player.planets[0]
-    if (!planet) return false
-
-    const requested = extractResourceInfo(offer.requestedResources)
-    if (!requested) return false
-
-    return planet.resources[requested.type] >= requested.amount
+  const impactsWaitingTask = (offer: TradeOffer) => {
+    const player = gameStore.player
+    const home = player.planets[0]
+    const requested = getTradeResource(offer.requestedResources)
+    const offered = getTradeResource(offer.offeredResources)
+    if (!home || !requested || !offered) return false
+    const after = { ...home, resources: { ...home.resources } }
+    after.resources[requested.type] -= requested.amount
+    after.resources[offered.type] += offered.amount
+    const research = findWaitingResearchPlanet(player)?.id === home.id ? player.waitingResearchQueue || [] : []
+    return [...(home.waitingBuildQueue || []), ...research].some(item =>
+      !getWaitingItemBlocker(item, home, player, player.officers) &&
+      getWaitingItemBlocker(item, after, player, player.officers) === 'errors.insufficientResources'
+    )
   }
 
-  // 打开贸易提议详情对话框（目前直接操作，后续可添加对话框）
-  const openTradeOfferDialog = (_offer: TradeOffer) => {
-    // 目前贸易提议直接在卡片上操作，不需要单独的对话框
-  }
+  const openTradeOfferDialog = (_offer: TradeOffer) => {}
 
-  // 接受贸易提议
   const acceptTradeOffer = (offer: TradeOffer) => {
-    if (isOfferExpired(offer)) {
-      toast.error(t('npcBehavior.trade.expired'))
+    const result = settleTradeOffer(offer, findTradeNpc(offer), gameStore.player)
+    if (!result.success) {
+      toast.error(t(result.reason || 'npcBehavior.trade.acceptFailed'))
       return
     }
-    if (!canAcceptTrade(offer)) {
-      toast.error(t('npcBehavior.trade.acceptFailed'))
-      return
-    }
-
-    const planet = gameStore.player.planets[0]
-    if (!planet) return
-
-    const requested = extractResourceInfo(offer.requestedResources)
-    const offered = extractResourceInfo(offer.offeredResources)
-
-    if (!requested || !offered) {
-      toast.error(t('npcBehavior.trade.acceptFailed'))
-      return
-    }
-
-    // 扣除请求的资源
-    planet.resources[requested.type] -= requested.amount
-
-    // 添加获得的资源
-    planet.resources[offered.type] += offered.amount
-
-    // 移除贸易提议
-    deleteTradeOffer(offer.id)
-
-    // 提高与该NPC的好感度（使用 npcStore）
-    const npcRelation = npcStore.npcs.find(n => n.id === offer.npcId)?.relations?.[gameStore.player.id]
-    if (npcRelation) {
-      npcRelation.reputation += 10
-    }
-
     toast.success(t('npcBehavior.trade.acceptSuccess'))
   }
 

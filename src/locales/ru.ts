@@ -1833,6 +1833,10 @@ export default {
     allyDefense: 'Союзная оборона',
     allyDefenseDesc: '{npcName} отправляет флот для защиты вашей планеты',
     trade: {
+      demandHelp: 'При создании предложения для задачи «{task}» не хватало {missing}. Предложение даёт {amount}.',
+      queuedTaskImpact: 'После сделки может не хватить ресурсов для другой готовой задачи.',
+      receivingCapacityExceeded: 'На родной планете не хватает места.',
+      supplyUnavailable: 'У НИП недостаточно запасов для сделки.',
       title: 'Торговые предложения',
       from: 'От',
       offers: 'Предлагает',

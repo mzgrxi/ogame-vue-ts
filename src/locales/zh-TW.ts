@@ -1927,6 +1927,10 @@ export default {
     allyDefense: '盟友協防',
     allyDefenseDesc: '{npcName}派遣艦隊協助防禦你的星球',
     trade: {
+      demandHelp: '報價時「{task}」缺 {missing}，本單可補 {amount}。',
+      queuedTaskImpact: '成交後，另有已就緒的等待任務可能缺少材料。',
+      receivingCapacityExceeded: '母星收貨空間不足。',
+      supplyUnavailable: 'NPC 目前供貨庫存不足。',
       title: '貿易提議',
       from: '來自',
       offers: '提供',

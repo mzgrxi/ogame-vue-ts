@@ -2222,6 +2222,10 @@ export default {
     allyDefenseDesc: '{npcName} is sending a fleet to help defend your planet',
     // Trade related
     trade: {
+      demandHelp: 'At quote time, {task} needed {missing} more. This offer supplies {amount}.',
+      queuedTaskImpact: 'Trading may leave another ready task short on resources.',
+      receivingCapacityExceeded: 'Not enough storage on the home planet.',
+      supplyUnavailable: 'The NPC currently lacks stock for this offer.',
       title: 'Trade Offers',
       from: 'From',
       offers: 'Offers',

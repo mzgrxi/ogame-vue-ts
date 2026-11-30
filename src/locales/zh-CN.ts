@@ -1393,6 +1393,10 @@ export default {
     allyDefenseDesc: '{npcName}派遣舰队协助防御你的星球',
     // 贸易相关
     trade: {
+      demandHelp: '报价时「{task}」缺 {missing}，本单可补 {amount}。',
+      queuedTaskImpact: '成交后，另有已就绪的等待任务可能缺少材料。',
+      receivingCapacityExceeded: '母星收货空间不足。',
+      supplyUnavailable: 'NPC 当前供货库存不足。',
       title: '贸易提议',
       from: '来自',
       offers: '提供',
