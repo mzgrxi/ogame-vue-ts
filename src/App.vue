@@ -236,43 +236,45 @@
 
     <!-- 右下角固定通知按钮 -->
     <div class="fixed bottom-4 right-4 z-50 flex flex-col gap-2">
-      <!-- 资源/生产统计：全站唯一入口 -->
-      <FactoryStatsButton />
+      <TooltipProvider :delay-duration="650" :skip-delay-duration="0">
+        <!-- 资源/生产统计：全站唯一入口 -->
+        <FactoryStatsButton :title="panelKey('statistics') ? `生产统计 (${panelKey('statistics')})` : undefined" />
 
-      <!-- 返回顶部 -->
-      <BackToTop />
+        <!-- 返回顶部 -->
+        <BackToTop />
 
-      <!-- 右下角工具浮窗 -->
-      <FloatingPanel id="equipment" label="工程服装备" title="工程服装备" :icon="Backpack">
-        <FactoryEquipment bare />
-      </FloatingPanel>
+        <!-- 右下角工具浮窗 -->
+        <FloatingPanel id="equipment" label="工程服装备" title="工程服装备" :icon="Backpack">
+          <FactoryEquipment bare />
+        </FloatingPanel>
 
-      <FloatingPanel id="progress" label="进度" title="进度" :icon="ListChecks" :badge="progressBadge || undefined">
-        <template #toolbar>
-          <div class="grid grid-cols-3 gap-1">
-            <Button
-              v-for="tab in progressTabs"
-              :key="tab.id"
-              variant="ghost"
-              size="sm"
-              class="relative h-8 gap-1 text-[11px]"
-              :class="progressTab === tab.id ? 'bg-primary/10 text-primary' : 'text-muted-foreground'"
-              @click="progressTab = tab.id"
-            >
-              <component :is="tab.icon" class="h-3.5 w-3.5" />
-              {{ tab.label }}
-              <Badge v-if="tab.badge" variant="destructive" class="ml-0.5 h-4 min-w-4 px-1 text-[9px]">{{ tab.badge }}</Badge>
-            </Button>
-          </div>
-        </template>
-        <FactoryCampaign v-if="progressTab === 'campaign'" bare />
-        <FactoryAchievements v-else-if="progressTab === 'achievements'" bare />
-        <FactoryLeaderboard v-else bare />
-      </FloatingPanel>
+        <FloatingPanel id="progress" :shortcut="panelKey('progress')" label="进度" title="进度" :icon="ListChecks" :badge="progressBadge || undefined">
+          <template #toolbar>
+            <div class="grid grid-cols-3 gap-1">
+              <Button
+                v-for="tab in progressTabs"
+                :key="tab.id"
+                variant="ghost"
+                size="sm"
+                class="relative h-8 gap-1 text-[11px]"
+                :class="progressTab === tab.id ? 'bg-primary/10 text-primary' : 'text-muted-foreground'"
+                @click="progressTab = tab.id"
+              >
+                <component :is="tab.icon" class="h-3.5 w-3.5" />
+                {{ tab.label }}
+                <Badge v-if="tab.badge" variant="destructive" class="ml-0.5 h-4 min-w-4 px-1 text-[9px]">{{ tab.badge }}</Badge>
+              </Button>
+            </div>
+          </template>
+          <FactoryCampaign v-if="progressTab === 'campaign'" bare />
+          <FactoryAchievements v-else-if="progressTab === 'achievements'" bare />
+          <FactoryLeaderboard v-else bare />
+        </FloatingPanel>
 
-      <FloatingPanel id="recipes" label="配方" title="配方图鉴" :icon="BookOpen">
-        <FactoryRecipeCatalog />
-      </FloatingPanel>
+        <FloatingPanel id="recipes" :shortcut="panelKey('recipes')" label="配方" title="配方图鉴" :icon="BookOpen">
+          <FactoryRecipeCatalog />
+        </FloatingPanel>
+      </TooltipProvider>
 
       <!-- 星际通讯站（仅联机模式） -->
       <ChatPanel v-if="netStore.enabled" />
@@ -333,6 +335,7 @@
   import { useDayNightTheme } from '@/composables/useDayNightTheme'
   import { useI18n } from '@/composables/useI18n'
   import { useGameConfig } from '@/composables/useGameConfig'
+  import { TooltipProvider } from '@/components/ui/tooltip'
   import { Button } from '@/components/ui/button'
   import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover'
   import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
@@ -365,6 +368,7 @@
   import BackToTop from '@/components/common/BackToTop.vue'
   import BrandLogo from '@/components/common/BrandLogo.vue'
   import FloatingPanel from '@/components/factory/FloatingPanel.vue'
+  import { PANEL_SHORTCUTS, factoryShortcutKey, useFactoryShortcuts } from '@/composables/useFactoryShortcuts'
   import { useFloatingPanel } from '@/composables/useFloatingPanel'
   import { useAppUpdate } from '@/composables/useAppUpdate'
   import FactoryEquipment from '@/components/factory/FactoryEquipment.vue'
@@ -490,7 +494,31 @@
     { id: 'achievements' as const, label: '成就', icon: Award, badge: achievementBadge.value || undefined },
     { id: 'leaderboard' as const, label: '排行', icon: Trophy, badge: undefined }
   ])
-  const { activeId: floatingPanelId } = useFloatingPanel()
+  const { activeId: floatingPanelId, toggle: toggleFloatingPanel, close: closeFloatingPanel } = useFloatingPanel()
+  const { preferences: shortcutPreferences } = useFactoryShortcuts()
+
+  function panelKey(id: typeof PANEL_SHORTCUTS[number]['id']): string {
+    return shortcutPreferences.value.panelsEnabled ? shortcutPreferences.value.keys[id] : ''
+  }
+
+  function handlePanelShortcut(event: KeyboardEvent): void {
+    if (isHomePage.value || event.defaultPrevented || event.repeat || event.isComposing || event.keyCode === 229) return
+    const target = event.target instanceof Element ? event.target : null
+    if (target?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="combobox"]')) return
+    const dialogs = [...document.querySelectorAll('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]')]
+    const hasOtherDialog = dialogs.some(dialog => !dialog.hasAttribute('data-factory-statistics'))
+    if (hasOtherDialog || document.querySelector('[data-state="open"][data-side], [role="listbox"]')) return
+    if (event.key === 'Escape' && dialogs.length === 0 && floatingPanelId.value) {
+      event.preventDefault()
+      closeFloatingPanel(floatingPanelId.value)
+      return
+    }
+    const key = factoryShortcutKey(event)
+    const shortcut = PANEL_SHORTCUTS.find(item => key && panelKey(item.id) === key)
+    if (!shortcut) return
+    event.preventDefault()
+    toggleFloatingPanel(shortcut.id)
+  }
   const appUpdate = useAppUpdate()
   watch([floatingPanelId, progressTab], ([id, tab]) => {
     if (id === 'progress' && tab === 'achievements') gameStore.achievementSeen = factoryStore.achievements.length
@@ -862,6 +890,7 @@
 
   // 初始化游戏
   onMounted(async () => {
+    window.addEventListener('keydown', handlePanelShortcut, true)
     try {
       // 目前只维护简体中文
       gameStore.locale = 'zh-CN'
@@ -892,6 +921,7 @@
 
   // 清理定时器
   onUnmounted(() => {
+    window.removeEventListener('keydown', handlePanelShortcut, true)
     if (gameLoop.value) clearInterval(gameLoop.value)
     if (konamiCleanup.value) konamiCleanup.value()
     appUpdate.stop()

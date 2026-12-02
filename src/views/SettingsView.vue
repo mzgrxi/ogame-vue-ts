@@ -12,6 +12,18 @@
       </Button>
     </div>
 
+    <Card>
+      <CardHeader>
+        <CardTitle>快捷键</CardTitle>
+        <CardDescription>设置生产操作和右下角工具的按键。设置保存在当前浏览器。</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <FactoryToolDialog label="配置快捷键" title="快捷键" :icon="Keyboard">
+          <FactoryShortcutSettings v-model="shortcutPreferences" @reset="resetShortcuts" />
+        </FactoryToolDialog>
+      </CardContent>
+    </Card>
+
     <!-- 数据管理 -->
     <Card>
       <CardHeader>
@@ -381,6 +393,11 @@
 </template>
 
 <script setup lang="ts">
+  import { Keyboard } from 'lucide-vue-next'
+  import FactoryShortcutSettings from '@/components/factory/FactoryShortcutSettings.vue'
+  import FactoryToolDialog from '@/components/factory/FactoryToolDialog.vue'
+  import { useFactoryShortcuts } from '@/composables/useFactoryShortcuts'
+
   import { ref, computed } from 'vue'
   import { useRouter } from 'vue-router'
   import { saveStorage, flushSaveStorage } from '@/services/saveStorage'
@@ -436,6 +453,7 @@
   import { useHints } from '@/composables/useHints'
   import { uploadToWebDAV, downloadFromWebDAV } from '@/services/webdavService'
 
+  const { preferences: shortcutPreferences, reset: resetShortcuts } = useFactoryShortcuts()
   const { t } = useI18n()
   const { hintsEnabled, setHintsEnabled, resetHints } = useHints()
   const gameStore = useGameStore()

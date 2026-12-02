@@ -6,8 +6,12 @@
       <label class="flex gap-2"><input v-model="preferences.confirmPaste" type="checkbox" />批量粘贴前确认</label>
       <label class="flex gap-2"><input v-model="preferences.fitOnFocus" type="checkbox" />居中时自动缩小以显示全部目标</label>
     </div>
-    <div class="divide-y">
-      <div v-for="item in FACTORY_SHORTCUTS" :key="item.id" class="flex flex-wrap items-center gap-2 py-2 text-sm">
+    <div v-for="group in groups" :key="group.label" class="divide-y">
+      <h3 class="pb-2 text-sm font-medium">{{ group.label }}</h3>
+      <label v-if="group.items === PANEL_SHORTCUTS" class="flex gap-2 py-2 text-sm">
+        <input v-model="preferences.panelsEnabled" type="checkbox" />启用右下角面板快捷键
+      </label>
+      <div v-for="item in group.items" :key="item.id" class="flex flex-wrap items-center gap-2 py-2 text-sm">
         <span class="mr-auto">{{ item.label }}</span>
         <Button size="sm" variant="outline" @click="startRecording(item.id)">
           {{ recording === item.id ? '按新键…' : preferences.keys[item.id] || '未绑定' }}
@@ -30,14 +34,19 @@
 <script setup lang="ts">
   import { computed, ref } from 'vue'
   import { Button } from '@/components/ui/button'
-  import { FACTORY_SHORTCUTS, factoryShortcutKey, type FactoryShortcut, type FactoryShortcutPreferences } from '@/composables/useFactoryShortcuts'
+  import { ALL_FACTORY_SHORTCUTS, FACTORY_SHORTCUTS, PANEL_SHORTCUTS, factoryShortcutKey, type FactoryShortcut, type FactoryShortcutPreferences } from '@/composables/useFactoryShortcuts'
+
+  const groups = [
+    { label: '生产操作', items: FACTORY_SHORTCUTS },
+    { label: '右下角面板', items: PANEL_SHORTCUTS }
+  ]
 
   const preferences = defineModel<FactoryShortcutPreferences>({ required: true })
   const emit = defineEmits<{ reset: [] }>()
   const recording = ref<FactoryShortcut>()
   const conflict = ref<{ id: FactoryShortcut; other: FactoryShortcut; key: string }>()
   const message = ref('')
-  const conflictLabel = computed(() => FACTORY_SHORTCUTS.find(item => item.id === conflict.value?.other)?.label)
+  const conflictLabel = computed(() => ALL_FACTORY_SHORTCUTS.find(item => item.id === conflict.value?.other)?.label)
 
   function startRecording(id: FactoryShortcut): void {
     conflict.value = undefined
@@ -48,7 +57,7 @@
   function assign(id: FactoryShortcut, key: string): void {
     recording.value = undefined
     message.value = ''
-    const other = FACTORY_SHORTCUTS.find(item => item.id !== id && key && preferences.value.keys[item.id] === key)
+    const other = ALL_FACTORY_SHORTCUTS.find(item => item.id !== id && key && preferences.value.keys[item.id] === key)
     conflict.value = other ? { id, other: other.id, key } : undefined
     if (!other) preferences.value.keys[id] = key
   }

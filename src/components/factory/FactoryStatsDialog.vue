@@ -1,6 +1,6 @@
 <template>
   <Dialog v-model:open="open">
-    <DialogContent class="flex max-h-[92vh] w-[min(1180px,96vw)] max-w-none flex-col gap-0 overflow-hidden p-0">
+    <DialogContent data-factory-statistics class="flex max-h-[92vh] w-[min(1180px,96vw)] max-w-none flex-col gap-0 overflow-hidden p-0">
       <DialogHeader class="border-b px-4 py-3">
         <div class="pr-8">
           <DialogTitle class="flex flex-wrap items-center gap-2 text-base">

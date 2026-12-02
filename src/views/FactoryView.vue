@@ -17,9 +17,6 @@
         <span class="hidden items-center gap-1 text-[10px] text-muted-foreground lg:flex"><FlaskConical class="h-3 w-3 text-emerald-500" />{{ store.factory.techs.length }} / 42</span>
       </template>
       <template #actions>
-        <FactoryToolDialog label="快捷键" title="生产快捷键" :icon="Keyboard">
-          <FactoryShortcutSettings v-model="preferences" @reset="resetShortcuts" />
-        </FactoryToolDialog>
         <FactoryToolDialog label="配给" title="配给优先级" :icon="ListOrdered">
           <FactoryPriority bare />
         </FactoryToolDialog>
@@ -389,7 +386,6 @@
     ArrowUpCircle,
     Check,
     ClipboardPaste,
-    Keyboard,
     Copy,
     Crosshair,
     Eraser,
@@ -433,7 +429,6 @@
   import BatchConfigDialog from '@/components/factory/BatchConfigDialog.vue'
   import BuildLibraryDialog from '@/components/factory/BuildLibraryDialog.vue'
   import ZoneDialog from '@/components/factory/ZoneDialog.vue'
-  import FactoryShortcutSettings from '@/components/factory/FactoryShortcutSettings.vue'
   import { FACTORY_SHORTCUTS, factoryShortcutKey, useFactoryShortcuts, type FactoryShortcut } from '@/composables/useFactoryShortcuts'
   import InstancePanel from '@/components/factory/InstancePanel.vue'
   import FactoryDiagnostics from '@/components/factory/FactoryDiagnostics.vue'
@@ -591,7 +586,7 @@
   const tooltipPoint = ref({ x: 0, y: 0 })
   const contextMenu = ref<{ instanceId: string; x: number; y: number } | null>(null)
   const clipboard = ref<ConfigSource | null>(null)
-  const { preferences, reset: resetShortcuts } = useFactoryShortcuts()
+  const { preferences } = useFactoryShortcuts()
 
   const gridPixels = computed(() => gridSize * cellSize.value)
   /** 最小缩放 = 36 列横向刚好铺满，左右不露白也不截断 */

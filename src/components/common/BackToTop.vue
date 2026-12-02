@@ -7,14 +7,22 @@
     leave-from-class="translate-y-0 opacity-100"
     leave-to-class="translate-y-4 opacity-0"
   >
-    <Button v-if="isVisible" variant="outline" size="icon" @click="scrollToTop">
-      <ChevronUp class="h-4 w-4" />
-    </Button>
+    <div v-if="isVisible">
+      <Tooltip>
+        <TooltipTrigger as-child>
+          <Button variant="outline" size="icon" aria-label="返回顶部" @click="scrollToTop">
+            <ChevronUp class="h-4 w-4" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="left">返回顶部</TooltipContent>
+      </Tooltip>
+    </div>
   </Transition>
 </template>
 
 <script setup lang="ts">
   import { ref, onMounted, onUnmounted } from 'vue'
+  import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
   import { Button } from '@/components/ui/button'
   import { ChevronUp } from 'lucide-vue-next'
 

@@ -11,18 +11,26 @@ export const FACTORY_SHORTCUTS = [
   { id: 'paste', label: '粘贴槽位配置', key: 'V' }
 ] as const
 
-export type FactoryShortcut = typeof FACTORY_SHORTCUTS[number]['id']
+export const PANEL_SHORTCUTS = [
+  { id: 'recipes', label: '配方图鉴', key: 'R' },
+  { id: 'progress', label: '进度', key: 'J' },
+  { id: 'statistics', label: '生产统计', key: 'T' }
+] as const
+
+export const ALL_FACTORY_SHORTCUTS = [...FACTORY_SHORTCUTS, ...PANEL_SHORTCUTS]
+export type FactoryShortcut = typeof ALL_FACTORY_SHORTCUTS[number]['id']
 const storageKey = 'factorio-production-shortcuts'
-const defaultKeys = Object.fromEntries(FACTORY_SHORTCUTS.map(({ id, key }) => [id, key])) as Record<FactoryShortcut, string>
+const defaultKeys = Object.fromEntries(ALL_FACTORY_SHORTCUTS.map(({ id, key }) => [id, key])) as Record<FactoryShortcut, string>
 
 export function factoryShortcutKey(event: KeyboardEvent): string {
   if (event.ctrlKey || event.metaKey || event.altKey || !/^[a-z0-9]$/i.test(event.key)) return ''
   return (event.shiftKey ? 'Shift+' : '') + event.key.toUpperCase()
 }
 
-export function useFactoryShortcuts() {
+function createFactoryShortcuts() {
   const defaults = () => ({
     enabled: true,
+    panelsEnabled: true,
     keys: { ...defaultKeys },
     emptyOnly: false,
     confirmPaste: false,
@@ -33,12 +41,15 @@ export function useFactoryShortcuts() {
     const raw = localStorage.getItem(storageKey)
     if (raw) {
       const saved = JSON.parse(raw)
-      for (const name of ['enabled', 'emptyOnly', 'confirmPaste', 'fitOnFocus'] as const) {
+      for (const name of ['enabled', 'panelsEnabled', 'emptyOnly', 'confirmPaste', 'fitOnFocus'] as const) {
         if (typeof saved?.[name] === 'boolean') preferences.value[name] = saved[name]
       }
-      for (const { id } of FACTORY_SHORTCUTS) {
+      const usedKeys = new Set<string>()
+      for (const { id } of ALL_FACTORY_SHORTCUTS) {
         const key = saved?.keys?.[id]
-        if (typeof key === 'string' && /^(?:(?:Shift\+)?[A-Z0-9])?$/.test(key)) preferences.value.keys[id] = key
+        const binding = typeof key === 'string' && /^(?:(?:Shift\+)?[A-Z0-9])?$/.test(key) ? key : defaultKeys[id]
+        preferences.value.keys[id] = usedKeys.has(binding) ? '' : binding
+        if (binding) usedKeys.add(binding)
       }
     }
   } catch {
@@ -50,5 +61,8 @@ export function useFactoryShortcuts() {
 
   return { preferences, reset: () => { preferences.value = defaults() } }
 }
+
+const shortcuts = createFactoryShortcuts()
+export const useFactoryShortcuts = () => shortcuts
 
 export type FactoryShortcutPreferences = ReturnType<typeof useFactoryShortcuts>['preferences']['value']
