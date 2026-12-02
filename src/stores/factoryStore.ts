@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { useGameStore } from './gameStore'
-import type { BuildingId, EquipmentId, FactoryAccount, InfiniteResearchId, LaunchSelection, MaterialId, ModuleType, PowerFuel, PowerMachine, PowerSourceKey, TechId } from '@/types/factory'
+import type { BuildingId, BuildingPasteOptions, EquipmentId, FactoryAccount, InfiniteResearchId, LaunchSelection, MaterialId, ModuleType, PowerFuel, PowerMachine, PowerSourceKey, TechId } from '@/types/factory'
 import type { CampaignContext } from '@/logic/factory/campaign'
 import { ORE_PRESETS } from '@/config/factory/balance'
 import type { OrePreset } from '@/config/factory/balance'
@@ -164,8 +164,8 @@ export const useFactoryStore = defineStore('factory', {
       return dispatchCommand({ type: 'factory.selection', ids, action })
     },
 
-    batchConfigure(ids: string[], buildingType: BuildingId, slots: Array<{ recipeId: string | null; powerMachine?: PowerMachine | null }>) {
-      return dispatchCommand({ type: 'factory.batchConfigure', ids, buildingType, slots })
+    batchConfigure(ids: string[], buildingType: BuildingId, slots: Array<{ recipeId: string | null; powerMachine?: PowerMachine | null }>, options?: BuildingPasteOptions) {
+      return dispatchCommand({ type: 'factory.batchConfigure', ids, buildingType, slots, options })
     },
 
     batchUpgrade(ids: string[]) {

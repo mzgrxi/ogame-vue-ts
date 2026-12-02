@@ -20,7 +20,7 @@ import { laneHops } from '@/logic/hyperlaneLogic'
 import { signalOf, tradeBucketOf } from '@/logic/signalLogic'
 import * as messageLogic from '@/logic/messageLogic'
 import type { MessageCollection } from '@/logic/messageLogic'
-import type { BuildingId, EquipmentId, InfiniteResearchId, LaunchSelection, MaterialId, ModuleType, PowerFuel, PowerMachine, PowerSourceKey, TechId } from '@/types/factory'
+import type { BuildingId, BuildingPasteOptions, EquipmentId, InfiniteResearchId, LaunchSelection, MaterialId, ModuleType, PowerFuel, PowerMachine, PowerSourceKey, TechId } from '@/types/factory'
 import type { OrderSide } from '@/logic/factory/market'
 import type { FreeFleetEventType } from '@/logic/factory/factions'
 import * as factoryActions from '@/logic/factory/actions'
@@ -62,7 +62,7 @@ export type GameCommand =
   | { type: 'factory.swap'; firstId: string; secondId: string }
   | { type: 'factory.layout'; placements: Array<{ instanceId: string; x: number; y: number }> }
   | { type: 'factory.selection'; ids: string[]; action: 'enable' | 'disable' | 'clearSlots' | 'demolish' }
-  | { type: 'factory.batchConfigure'; ids: string[]; buildingType: BuildingId; slots: Array<{ recipeId: string | null; powerMachine?: PowerMachine | null }> }
+  | { type: 'factory.batchConfigure'; ids: string[]; buildingType: BuildingId; slots: Array<{ recipeId: string | null; powerMachine?: PowerMachine | null }>; options?: BuildingPasteOptions }
   | { type: 'factory.batchUpgrade'; ids: string[] }
   | { type: 'factory.batchRecipe'; ids: string[]; recipeId: string; slotMode: 'all' | 'empty' }
   | { type: 'factory.batchOre'; ids: string[]; ore: MaterialId | null }
@@ -446,7 +446,7 @@ export const applyCommand = (world: World, ctx: EngineContext, command: GameComm
       return count > 0 ? succeed() : fail('errors.requirementsNotMet')
     }
     case 'factory.batchConfigure': {
-      const result = factoryActions.applyConfigToBuildingsAccount(player.factory, command.ids, command.buildingType, command.slots)
+      const result = factoryActions.applyConfigToBuildingsAccount(player.factory, command.ids, command.buildingType, command.slots, command.options)
       return result.buildings > 0 ? succeed({ batchConfig: result }) : fail('errors.requirementsNotMet')
     }
     case 'factory.batchUpgrade': {

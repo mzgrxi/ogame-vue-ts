@@ -1,6 +1,7 @@
 import type {
   BuildingId,
   BuildingInstance,
+  BuildingPasteOptions,
   EquipmentId,
   FactoryZone,
   InfiniteResearchId,
@@ -853,7 +854,8 @@ export function applyConfigToBuildings(
   state: PlanetFactory,
   ids: string[],
   type: BuildingId,
-  slots: SlotConfigSnapshot[]
+  slots: SlotConfigSnapshot[],
+  options: BuildingPasteOptions = {}
 ): BatchConfigStats {
   const unique = [...new Set(ids)]
   const stats: BatchConfigStats = { buildings: 0, slots: 0, skipped: 0 }
@@ -862,10 +864,21 @@ export function applyConfigToBuildings(
     if (!target || target.type !== type) continue
     const def = BUILDINGS[type]
     let changed = false
+    if (options.slotMode !== 'empty') {
+      if (def.canElectrify && typeof options.coalMode === 'boolean' && Boolean(target.coalMode) !== options.coalMode) {
+        target.coalMode = options.coalMode
+        changed = true
+      }
+      if (options.fuelType && def.powerFuels?.includes(options.fuelType) && target.fuelType !== options.fuelType) {
+        target.fuelType = options.fuelType
+        changed = true
+      }
+    }
     const count = Math.min(slots.length, target.slots.length)
     for (let index = 0; index < count; index += 1) {
       const from = slots[index]!
       const to = target.slots[index]!
+      if (options.slotMode === 'empty' && (to.recipeId || to.powerMachine || to.techId)) continue
       let applied = false
       if (from.recipeId) {
         applied = def.yieldPerSlot || type === 'ventValve' ? setOreSlot(state, id, index, from.recipeId as MaterialId) : setSlot(state, id, index, from.recipeId)
@@ -878,7 +891,7 @@ export function applyConfigToBuildings(
       } else if (from.recipeId || to.recipeId !== null) {
         stats.skipped += 1
       }
-      if (def.powerSlots && from.powerMachine !== undefined) {
+      if (def.powerSlots && (from.powerMachine === def.powerSlots || from.powerMachine === null) && (to.powerMachine ?? null) !== from.powerMachine) {
         to.powerMachine = from.powerMachine ?? undefined
         to.recipeId = null
         changed = true

@@ -557,3 +557,9 @@ export interface CampaignChapter {
   name: string
   quests: CampaignQuest[]
 }
+
+export interface BuildingPasteOptions {
+  slotMode?: 'all' | 'empty'
+  coalMode?: boolean
+  fuelType?: PowerFuel
+}

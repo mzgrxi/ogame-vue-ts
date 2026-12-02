@@ -1,5 +1,6 @@
 import type {
   BuildingId,
+  BuildingPasteOptions,
   EquipmentId,
   FactoryAccount,
   FactoryTemplate,
@@ -257,8 +258,9 @@ export const applyConfigToBuildingsAccount = (
   account: FactoryAccount,
   ids: string[],
   type: BuildingId,
-  slots: SlotConfigSnapshot[]
-) => applyConfigToBuildings(account.factory, ids, type, slots)
+  slots: SlotConfigSnapshot[],
+  options?: BuildingPasteOptions
+) => applyConfigToBuildings(account.factory, ids, type, slots, options)
 
 export const batchUpgradeBuildingsAccount = (account: FactoryAccount, ids: string[]) =>
   batchUpgradeBuildings(account.factory, ids)
