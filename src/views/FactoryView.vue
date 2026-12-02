@@ -17,6 +17,9 @@
         <span class="hidden items-center gap-1 text-[10px] text-muted-foreground lg:flex"><FlaskConical class="h-3 w-3 text-emerald-500" />{{ store.factory.techs.length }} / 42</span>
       </template>
       <template #actions>
+        <FactoryToolDialog label="快捷键" title="生产快捷键" :icon="Keyboard">
+          <FactoryShortcutSettings v-model="preferences" @reset="resetShortcuts" />
+        </FactoryToolDialog>
         <FactoryToolDialog label="配给" title="配给优先级" :icon="ListOrdered">
           <FactoryPriority bare />
         </FactoryToolDialog>
@@ -58,13 +61,13 @@
               清空选择
             </Button>
             <span class="mx-0.5 h-4 w-px bg-border" />
-            <Button size="sm" variant="outline" class="h-6 gap-1 px-2 text-[10px]" :disabled="selectedIds.length === 0" @click="applyBatch('enable')">
+            <Button size="sm" variant="outline" class="h-6 gap-1 px-2 text-[10px]" :disabled="selectedIds.length === 0" :title="shortcutHint('enable')" @click="applyBatch('enable')">
               <Power class="h-3 w-3" />启用
             </Button>
-            <Button size="sm" variant="outline" class="h-6 gap-1 px-2 text-[10px]" :disabled="selectedIds.length === 0" @click="applyBatch('disable')">
+            <Button size="sm" variant="outline" class="h-6 gap-1 px-2 text-[10px]" :disabled="selectedIds.length === 0" :title="shortcutHint('disable')" @click="applyBatch('disable')">
               <PowerOff class="h-3 w-3" />停用
             </Button>
-            <Button size="sm" variant="outline" class="h-6 gap-1 px-2 text-[10px]" :disabled="selectedIds.length === 0" @click="applyBatch('clearSlots')">
+            <Button size="sm" variant="outline" class="h-6 gap-1 px-2 text-[10px]" :disabled="selectedIds.length === 0" :title="shortcutHint('clear')" @click="requestClearSelection()">
               <Eraser class="h-3 w-3" />清空槽位
             </Button>
             <Button size="sm" variant="destructive" class="h-6 gap-1 px-2 text-[10px]" :disabled="selectedIds.length === 0" @click="requestDemolish">
@@ -76,10 +79,10 @@
             <Button size="sm" variant="outline" class="h-6 gap-1 px-2 text-[10px]" :disabled="selectedIds.length === 0" @click="batchConfigOpen = true">
               <Settings2 class="h-3 w-3" />批量配置
             </Button>
-            <Button size="sm" variant="outline" class="h-6 gap-1 px-2 text-[10px]" :disabled="selectedIds.length === 0" @click="batchUpgrade">
+            <Button size="sm" variant="outline" class="h-6 gap-1 px-2 text-[10px]" :disabled="selectedIds.length === 0" :title="shortcutHint('upgrade')" @click="batchUpgrade">
               <ArrowUpCircle class="h-3 w-3" />批量升级
             </Button>
-            <Button v-if="selectedBuildings.length === 1" size="sm" variant="outline" class="h-6 px-2 text-[10px]" @click="openSelected">
+            <Button v-if="selectedBuildings.length === 1" size="sm" variant="outline" class="h-6 px-2 text-[10px]" :title="shortcutHint('configure')" @click="openSelected">
               配置
             </Button>
             <div class="ml-auto flex items-center gap-0.5">
@@ -276,9 +279,11 @@
           </button>
           <button type="button" class="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-[11px] hover:bg-accent" @click="openContextInstance">
             <Settings2 class="h-3.5 w-3.5" />打开配置
+          <kbd v-if="shortcutHint('configure')" class="ml-auto text-[10px] text-muted-foreground">{{ shortcutHint('configure') }}</kbd>
           </button>
           <button type="button" class="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-[11px] hover:bg-accent" @click="copyContextConfig">
             <Copy class="h-3.5 w-3.5" />复制配置
+          <kbd v-if="shortcutHint('copy')" class="ml-auto text-[10px] text-muted-foreground">{{ shortcutHint('copy') }}</kbd>
           </button>
           <button
             type="button"
@@ -287,6 +292,7 @@
             @click="pasteContextConfig"
           >
             <ClipboardPaste class="h-3.5 w-3.5" />粘贴到此建筑
+          <kbd v-if="shortcutHint('paste')" class="ml-auto text-[10px] text-muted-foreground">{{ shortcutHint('paste') }}</kbd>
           </button>
           <button
             type="button"
@@ -295,6 +301,7 @@
             @click="pasteContextToSelection"
           >
             <ClipboardPaste class="h-3.5 w-3.5" />粘贴到选中同类型（{{ contextSelectionTargets.length }}）
+          <kbd v-if="shortcutHint('paste')" class="ml-auto text-[10px] text-muted-foreground">{{ shortcutHint('paste') }}</kbd>
           </button>
           <div class="my-1 h-px bg-border" />
           <button type="button" class="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-[11px] hover:bg-accent" @click="toggleContextEnabled">
@@ -304,15 +311,18 @@
           </button>
           <button type="button" class="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-[11px] hover:bg-accent" @click="upgradeContext">
             <ArrowUpCircle class="h-3.5 w-3.5" />升级
+          <kbd v-if="shortcutHint('upgrade')" class="ml-auto text-[10px] text-muted-foreground">{{ shortcutHint('upgrade') }}</kbd>
           </button>
           <button type="button" class="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-[11px] hover:bg-accent" @click="clearContextSlots">
             <Eraser class="h-3.5 w-3.5" />清空槽位
+          <kbd v-if="shortcutHint('clear')" class="ml-auto text-[10px] text-muted-foreground">{{ shortcutHint('clear') }}</kbd>
           </button>
           <button type="button" class="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-[11px] hover:bg-accent" @click="selectContextType">
             <LayoutGrid class="h-3.5 w-3.5" />选择同种类型
           </button>
           <button type="button" class="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-[11px] hover:bg-accent" @click="focusContextInstance">
             <Crosshair class="h-3.5 w-3.5" />居中显示
+          <kbd v-if="shortcutHint('focus')" class="ml-auto text-[10px] text-muted-foreground">{{ shortcutHint('focus') }}</kbd>
           </button>
           <div class="my-1 h-px bg-border" />
           <button type="button" class="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-[11px] text-destructive hover:bg-destructive/10" @click="demolishContext">
@@ -341,6 +351,19 @@
       </div>
     </Teleport>
 
+    <AlertDialog :open="Boolean(pendingShortcutAction)" @update:open="!$event && (pendingShortcutAction = null)">
+      <AlertDialogContent @open-auto-focus="focusConfirmation">
+        <AlertDialogHeader>
+          <AlertDialogTitle>{{ pendingShortcutAction?.title }}</AlertDialogTitle>
+          <AlertDialogDescription>此操作会修改选中建筑的槽位配置。</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>取消</AlertDialogCancel>
+          <Button data-factory-confirm @click="confirmShortcutAction">确认</Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+
     <AlertDialog :open="demolishOpen" @update:open="demolishOpen = $event">
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -359,13 +382,14 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+  import { computed, nextTick, onActivated, onDeactivated, onMounted, onUnmounted, ref, watch } from 'vue'
   import { toast } from 'vue-sonner'
   import {
     Activity,
     ArrowUpCircle,
     Check,
     ClipboardPaste,
+    Keyboard,
     Copy,
     Crosshair,
     Eraser,
@@ -409,6 +433,8 @@
   import BatchConfigDialog from '@/components/factory/BatchConfigDialog.vue'
   import BuildLibraryDialog from '@/components/factory/BuildLibraryDialog.vue'
   import ZoneDialog from '@/components/factory/ZoneDialog.vue'
+  import FactoryShortcutSettings from '@/components/factory/FactoryShortcutSettings.vue'
+  import { FACTORY_SHORTCUTS, factoryShortcutKey, useFactoryShortcuts, type FactoryShortcut } from '@/composables/useFactoryShortcuts'
   import InstancePanel from '@/components/factory/InstancePanel.vue'
   import FactoryDiagnostics from '@/components/factory/FactoryDiagnostics.vue'
   import FactoryPriority from '@/components/factory/FactoryPriority.vue'
@@ -420,7 +446,7 @@
   import { RECIPE_MAP } from '@/config/factory/recipes'
   import { MATERIALS } from '@/config/factory/materials'
   import { isInsideGrid, storageCap } from '@/logic/factory/engine'
-  import type { BuildingId, BuildingInstance, MaterialId, ModuleType, PowerMachine, Slot } from '@/types/factory'
+  import type { BuildingId, BuildingInstance, BuildingPasteOptions, MaterialId, ModuleType, PowerMachine, Slot } from '@/types/factory'
 
   const props = defineProps<{ embedded?: boolean }>()
   const store = useFactoryStore()
@@ -564,7 +590,8 @@
   const tooltipInstance = ref<BuildingInstance | null>(null)
   const tooltipPoint = ref({ x: 0, y: 0 })
   const contextMenu = ref<{ instanceId: string; x: number; y: number } | null>(null)
-  const clipboard = ref<{ type: BuildingId; slots: Array<{ recipeId: string | null; powerMachine?: PowerMachine }> } | null>(null)
+  const clipboard = ref<ConfigSource | null>(null)
+  const { preferences, reset: resetShortcuts } = useFactoryShortcuts()
 
   const gridPixels = computed(() => gridSize * cellSize.value)
   /** 最小缩放 = 36 列横向刚好铺满，左右不露白也不截断 */
@@ -1198,11 +1225,11 @@
   const activeId = ref<string | null>(null)
   const batchConfigOpen = ref(false)
 
-  function applyBatch(action: 'enable' | 'disable' | 'clearSlots'): void {
+  function applyBatch(action: 'enable' | 'disable'): void {
     if (selectedIds.value.length === 0) return
     const count = selectedIds.value.length
     const result = store.batchSelection(selectedIds.value, action)
-    const label = action === 'enable' ? '启用' : action === 'disable' ? '停用' : '清空槽位'
+    const label = action === 'enable' ? '启用' : '停用'
     if (result.ok) toast.success(`已${label} ${count} 座建筑`)
     else toast.error(`${label}失败`, { description: '部分建筑可能已不存在' })
   }
@@ -1249,14 +1276,27 @@
 
   interface ConfigSource {
     type: BuildingId
-    slots: Array<{ recipeId: string | null; powerMachine?: PowerMachine }>
+    slots: Array<{ recipeId: string | null; powerMachine?: PowerMachine | null }>
+    options: BuildingPasteOptions
+  }
+
+  function snapshotConfig(inst: BuildingInstance): ConfigSource {
+    const def = BUILDINGS[inst.type]
+    return {
+      type: inst.type,
+      slots: inst.slots.map(slot => ({ recipeId: slot.recipeId, powerMachine: def.powerSlots ? slot.powerMachine ?? null : undefined })),
+      options: {
+        coalMode: def.canElectrify ? Boolean(inst.coalMode) : undefined,
+        fuelType: def.powerFuels ? inst.fuelType ?? 'coal' : undefined
+      }
+    }
   }
 
   function applyConfigToTargets(source: ConfigSource, targets: BuildingInstance[]): number {
     const ids = targets.filter(target => target.type === source.type).map(target => target.id)
     if (ids.length === 0) return 0
     const slots = source.slots.map(slot => ({ recipeId: slot.recipeId, powerMachine: slot.powerMachine }))
-    const result = store.batchConfigure(ids, source.type, slots)
+    const result = store.batchConfigure(ids, source.type, slots, { ...source.options, slotMode: preferences.value.emptyOnly ? 'empty' : 'all' })
     return result.ok ? (result.batchConfig?.buildings ?? ids.length) : 0
   }
 
@@ -1268,7 +1308,7 @@
       toast.error('没有同类型目标', { description: '复制配置只会作用于与第一座建筑同类型的选中建筑' })
       return
     }
-    const applied = applyConfigToTargets(source, targets)
+    const applied = applyConfigToTargets(snapshotConfig(source), targets)
     if (applied > 0) toast.success(`已把配置复制到 ${applied} 座 ${BUILDINGS[source.type].name}`)
     else toast.error('复制配置未生效', { description: '目标建筑没有可用的兼容槽位' })
   }
@@ -1338,32 +1378,26 @@
     if (inst) openPanel(inst)
   }
 
+  function copyConfig(inst: BuildingInstance): void {
+    clipboard.value = snapshotConfig(inst)
+    toast.success(`已复制 ${BUILDINGS[inst.type].name} 的配置`)
+  }
+
   function copyContextConfig(): void {
     const inst = contextMenuInstance.value
-    if (!inst) return
-    clipboard.value = { type: inst.type, slots: inst.slots.map(slot => ({ recipeId: slot.recipeId, powerMachine: slot.powerMachine })) }
     closeContextMenu()
-    toast.success(`已复制 ${BUILDINGS[inst.type].name} 的槽位配置`)
+    if (inst) copyConfig(inst)
   }
 
   function pasteContextConfig(): void {
     const target = contextMenuInstance.value
-    const data = clipboard.value
     closeContextMenu()
-    if (!target || !data || target.type !== data.type) return
-    const applied = applyConfigToTargets(data, [target])
-    if (applied > 0) toast.success('配置已粘贴')
-    else toast.error('粘贴失败', { description: '没有可覆盖的兼容槽位' })
+    if (target) pasteSelection([target])
   }
 
   function pasteContextToSelection(): void {
-    const data = clipboard.value
-    const targets = contextSelectionTargets.value
     closeContextMenu()
-    if (!data || targets.length === 0) return
-    const applied = applyConfigToTargets(data, targets)
-    if (applied > 0) toast.success(`已粘贴配置到 ${applied} / ${targets.length} 座同类型建筑`)
-    else toast.error('批量粘贴失败', { description: '没有可覆盖的兼容槽位' })
+    pasteSelection()
   }
 
   function toggleContextEnabled(): void {
@@ -1386,8 +1420,7 @@
     const inst = contextMenuInstance.value
     closeContextMenu()
     if (!inst) return
-    if (store.batchSelection([inst.id], 'clearSlots').ok) toast.success('已清空槽位')
-    else toast.error('清空槽位失败')
+    requestClearSelection([inst.id])
   }
 
   function selectContextType(): void {
@@ -1401,13 +1434,28 @@
     const inst = contextMenuInstance.value
     closeContextMenu()
     if (!inst) return
+    focusBuildings([inst])
+  }
+
+  function focusBuildings(targets: BuildingInstance[]): void {
     const el = gridScroll.value
     if (!el) return
-    const vw = el.clientWidth
-    const vh = el.clientHeight
-    const targetX = vw / 2 - (inst.x + 0.5) * cellSize.value
-    const targetY = vh / 2 - (inst.y + 0.5) * cellSize.value
-    applyOffset(targetX, targetY)
+    if (targets.length === 0) {
+      resetCanvas()
+      return
+    }
+    const left = Math.min(...targets.map(inst => inst.x))
+    const right = Math.max(...targets.map(inst => inst.x)) + 1
+    const top = Math.min(...targets.map(inst => inst.y))
+    const bottom = Math.max(...targets.map(inst => inst.y)) + 1
+    if (preferences.value.fitOnFocus) {
+      const fitSize = Math.floor(Math.min(el.clientWidth / (right - left), el.clientHeight / (bottom - top)))
+      cellSize.value = Math.min(cellSize.value, Math.max(1, fitSize))
+    }
+    offset.value = {
+      x: (el.clientWidth - (left + right) * cellSize.value) / 2,
+      y: (el.clientHeight - (top + bottom) * cellSize.value) / 2
+    }
   }
 
   function demolishContext(): void {
@@ -1463,9 +1511,103 @@
   }
 
   /* ------------------------------- 键盘与生命周期 ------------------------------- */
+  function shortcutHint(action: FactoryShortcut): string {
+    return preferences.value.enabled ? preferences.value.keys[action] : ''
+  }
+
+  const pendingShortcutAction = ref<{ title: string; run: () => void } | null>(null)
+
+  function focusConfirmation(event: Event): void {
+    const button = document.querySelector<HTMLElement>('[data-factory-confirm]')
+    if (!button) return
+    event.preventDefault()
+    // 等确认框把焦点设到取消按钮后，再定位到本操作的默认确认键。
+    requestAnimationFrame(() => button.focus())
+  }
+
+  function confirmShortcutAction(): void {
+    const action = pendingShortcutAction.value
+    pendingShortcutAction.value = null
+    action?.run()
+  }
+
+  function pasteSelection(selection: BuildingInstance[] = selectedBuildings.value): void {
+    const source = clipboard.value
+    if (!source) {
+      toast.error('请先复制一座建筑的槽位配置')
+      return
+    }
+    const targets = selection.filter(inst => inst.type === source.type)
+    const skipped = selection.length - targets.length
+    if (targets.length === 0) {
+      toast.error('请选中与复制来源同类型的建筑')
+      return
+    }
+    const run = () => {
+      const applied = applyConfigToTargets(source, targets)
+      if (applied > 0) toast.success(`已粘贴 ${applied} / ${targets.length} 座同类型建筑`, {
+        description: skipped ? `跳过 ${skipped} 座其他类型建筑` : undefined
+      })
+      else toast.info('没有需要更新的兼容槽位或燃料配置')
+    }
+    if (preferences.value.confirmPaste && targets.length > 1) {
+      pendingShortcutAction.value = { title: `粘贴到 ${targets.length} 座建筑？`, run }
+    } else run()
+  }
+
+  function requestClearSelection(ids = [...selectedIds.value]): void {
+    if (ids.length === 0) return
+    pendingShortcutAction.value = {
+      title: `清空 ${ids.length} 座建筑的槽位？`,
+      run: () => {
+        if (store.batchSelection(ids, 'clearSlots').ok) toast.success(`已清空 ${ids.length} 座建筑的槽位`)
+        else toast.error('清空槽位失败')
+      }
+    }
+  }
+
+  function toggleConfiguration(): void {
+    if (panelOpen.value || batchConfigOpen.value) {
+      panelOpen.value = false
+      batchConfigOpen.value = false
+    } else if (selectedBuildings.value.length === 1) openSelected()
+    else if (selectedBuildings.value.length > 1) batchConfigOpen.value = true
+  }
+
   function onKeydown(event: KeyboardEvent): void {
     const target = event.target as HTMLElement | null
-    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return
+    if (!preferences.value.enabled || event.defaultPrevented || event.isComposing || event.keyCode === 229) return
+    if (target?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="combobox"], [role="tab"]')) return
+    const key = factoryShortcutKey(event)
+    const shortcut = FACTORY_SHORTCUTS.find(item => key && preferences.value.keys[item.id] === key)?.id
+    if (document.querySelector('[data-state="open"][data-side], [role="listbox"]')) return
+    if (document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]')) {
+      if (!event.repeat && shortcut === 'configure' && (panelOpen.value || batchConfigOpen.value) && !document.querySelector('[role="alertdialog"][data-state="open"]')) {
+        event.preventDefault()
+        toggleConfiguration()
+      }
+      return
+    }
+    if (shortcut) {
+      if (event.repeat || dragState.value || panning.value) return
+      event.preventDefault()
+      closeContextMenu()
+      closeCellContextMenu()
+      switch (shortcut) {
+        case 'disable': applyBatch('disable'); break
+        case 'enable': applyBatch('enable'); break
+        case 'upgrade': batchUpgrade(); break
+        case 'clear': requestClearSelection(); break
+        case 'focus': focusBuildings(selectedBuildings.value.length ? selectedBuildings.value : buildings.value); break
+        case 'configure': toggleConfiguration(); break
+        case 'copy':
+          if (selectedBuildings.value.length === 1) copyConfig(selectedBuildings.value[0]!)
+          else toast.error('请选择一座建筑作为复制来源')
+          break
+        case 'paste': pasteSelection(); break
+      }
+      return
+    }
     if (event.code === 'Space') {
       spaceDown.value = true
       event.preventDefault()
@@ -1495,7 +1637,7 @@
       selectAll()
       return
     }
-    if ((event.key === 'Delete' || event.key === 'Backspace') && selectedIds.value.length > 0) {
+    if (!event.repeat && (event.key === 'Delete' || event.key === 'Backspace') && selectedIds.value.length > 0) {
       event.preventDefault()
       requestDemolish()
       return
@@ -1534,14 +1676,32 @@
       resizeObserver = new ResizeObserver(updateViewport)
       if (gridScroll.value) resizeObserver.observe(gridScroll.value)
     })
+    attachKeyboard()
+  })
+
+  function resetKeyboard(): void {
+    spaceDown.value = false
+  }
+
+  function attachKeyboard(): void {
     window.addEventListener('keydown', onKeydown)
     window.addEventListener('keyup', onKeyup)
-  })
+    window.addEventListener('blur', resetKeyboard)
+  }
+
+  function detachKeyboard(): void {
+    window.removeEventListener('keydown', onKeydown)
+    window.removeEventListener('keyup', onKeyup)
+    window.removeEventListener('blur', resetKeyboard)
+    resetKeyboard()
+  }
+
+  onActivated(attachKeyboard)
+  onDeactivated(detachKeyboard)
 
   onUnmounted(() => {
     resizeObserver?.disconnect()
     store.touchActivity()
-    window.removeEventListener('keydown', onKeydown)
-    window.removeEventListener('keyup', onKeyup)
+    detachKeyboard()
   })
 </script>
